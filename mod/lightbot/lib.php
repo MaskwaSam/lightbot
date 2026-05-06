@@ -76,6 +76,10 @@ function lightbot_supports($feature) {
     }
 }
 
+function lightbot_is_graded($lightbot) {
+    return !isset($lightbot->gradingmetric) || $lightbot->gradingmetric !== 'notgraded';
+}
+
 function lightbot_add_instance(stdClass $data, $mform = null) {
     global $DB;
     $data->timecreated = time();
@@ -129,6 +133,9 @@ function lightbot_delete_instance($id) {
  */
 function lightbot_calculate_score($lightbot, $userid) {
     global $DB;
+    if (!lightbot_is_graded($lightbot)) {
+        return 0.0;
+    }
     $rows = $DB->get_records('lightbot_progress', [
         'lightbotid' => $lightbot->id,
         'userid' => $userid,
@@ -149,6 +156,9 @@ function lightbot_calculate_score($lightbot, $userid) {
 require_once($CFG->libdir . '/gradelib.php');
 
 function lightbot_grade_item_update($lightbot, $grades = null) {
+    if (!lightbot_is_graded($lightbot)) {
+        return lightbot_grade_item_delete($lightbot);
+    }
     $params = [
         'itemname' => $lightbot->name,
         'gradetype' => GRADE_TYPE_VALUE,
@@ -164,6 +174,18 @@ function lightbot_grade_item_update($lightbot, $grades = null) {
 }
 
 function lightbot_grade_item_delete($lightbot) {
+    global $DB;
+    if (!isset($lightbot->course) || !isset($lightbot->id)) {
+        return GRADE_UPDATE_OK;
+    }
+    if (!$DB->record_exists('grade_items', [
+        'itemtype' => 'mod',
+        'itemmodule' => 'lightbot',
+        'iteminstance' => $lightbot->id,
+        'itemnumber' => 0,
+    ])) {
+        return GRADE_UPDATE_OK;
+    }
     return grade_update('mod/lightbot', $lightbot->course, 'mod', 'lightbot',
         $lightbot->id, 0, null, ['deleted' => 1]);
 }
@@ -172,6 +194,10 @@ function lightbot_update_grades($lightbot, $userid = 0, $nullifnone = true) {
     global $DB;
     if (!isset($lightbot->course)) {
         $lightbot = $DB->get_record('lightbot', ['id' => $lightbot->id], '*', MUST_EXIST);
+    }
+    if (!lightbot_is_graded($lightbot)) {
+        lightbot_grade_item_delete($lightbot);
+        return;
     }
     if ($userid) {
         $userids = [$userid];

@@ -31,7 +31,7 @@ class record_progress extends external_api {
             'completion' => new external_value(PARAM_INT, 'Levels with at least bronze'),
             'mastery'    => new external_value(PARAM_INT, 'Levels with gold'),
             'total'      => new external_value(PARAM_INT, 'Total level count'),
-            'score'      => new external_value(PARAM_FLOAT, 'Computed gradebook score for the active metric'),
+            'score'      => new external_value(PARAM_FLOAT, 'Computed gradebook score for the active metric; 0 when not graded'),
             'metric'     => new external_value(PARAM_ALPHA, 'Active grading metric'),
         ]);
     }

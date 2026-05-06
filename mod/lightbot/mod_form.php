@@ -17,6 +17,7 @@ class mod_lightbot_mod_form extends moodleform_mod {
 
         $mform->addElement('header', 'gradingsection', get_string('gradingsection', 'mod_lightbot'));
         $mform->addElement('select', 'gradingmetric', get_string('gradingmetric', 'mod_lightbot'), [
+            'notgraded' => get_string('gradingmetric_notgraded', 'mod_lightbot'),
             'completion' => get_string('gradingmetric_completion', 'mod_lightbot'),
             'mastery'    => get_string('gradingmetric_mastery', 'mod_lightbot'),
         ]);
@@ -26,6 +27,8 @@ class mod_lightbot_mod_form extends moodleform_mod {
         $mform->addElement('text', 'grademax', get_string('grademax', 'grades'), ['size' => 5]);
         $mform->setType('grademax', PARAM_INT);
         $mform->setDefault('grademax', 100);
+        $mform->hideIf('grademax', 'gradingmetric', 'eq', 'notgraded');
+        $mform->disabledIf('grademax', 'gradingmetric', 'eq', 'notgraded');
 
         $this->standard_coursemodule_elements();
         $this->add_action_buttons();
