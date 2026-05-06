@@ -82,16 +82,40 @@ echo html_writer::end_div();
 $gameurl = new moodle_url('/mod/lightbot/game/index.html');
 $iframesrc = $gameurl->out(false) . '#ns=' . (int)$cm->id . '-' . (int)$USER->id;
 echo html_writer::start_div('lightbot-game', ['style' => 'flex:1 1 720px;min-width:600px;']);
+echo html_writer::start_div('lightbot-game-frame', [
+    'style' => 'background:#000;border-radius:.5rem;overflow:hidden;position:relative;',
+]);
+echo html_writer::tag('button',
+    html_writer::tag('i', '', ['class' => 'icon fa fa-expand fa-fw', 'aria-hidden' => 'true']),
+    [
+        'type' => 'button',
+        'class' => 'btn btn-secondary btn-sm lightbot-fullscreen',
+        'data-fullscreen-label' => get_string('fullscreen', 'mod_lightbot'),
+        'data-exit-fullscreen-label' => get_string('exitfullscreen', 'mod_lightbot'),
+        'aria-label' => get_string('fullscreen', 'mod_lightbot'),
+        'aria-pressed' => 'false',
+        'title' => get_string('fullscreen', 'mod_lightbot'),
+        'style' => 'position:absolute;top:.75rem;right:.75rem;z-index:2;opacity:.9;',
+    ]
+);
 echo html_writer::tag('iframe', '', [
     'id' => 'lightbot-iframe',
     'src' => $iframesrc,
-    'style' => 'width:100%;height:720px;border:0;border-radius:.5rem;',
+    'style' => 'width:100%;height:740px;border:0;display:block;',
     'title' => format_string($lightbot->name),
     'allow' => 'autoplay; fullscreen',
 ]);
 echo html_writer::end_div();
+echo html_writer::end_div();
 
 echo html_writer::end_div();
+
+echo html_writer::tag('style',
+    '.lightbot-game-frame:fullscreen{width:100vw;height:100vh;background:#000;border-radius:0;}'
+    . '.lightbot-game-frame:fullscreen iframe{width:100%!important;height:100%!important;}'
+    . '.lightbot-game-frame:-webkit-full-screen{width:100vw;height:100vh;background:#000;border-radius:0;}'
+    . '.lightbot-game-frame:-webkit-full-screen iframe{width:100%!important;height:100%!important;}'
+);
 
 // Bootstrap data for the AMD bridge.
 $initdata = [
@@ -114,5 +138,6 @@ $initdata = [
 
 $PAGE->requires->js_call_amd('mod_lightbot/bridge', 'init', [$initdata]);
 $PAGE->requires->js_call_amd('mod_lightbot/view_toggle', 'init', [$initdata]);
+$PAGE->requires->js_call_amd('mod_lightbot/fullscreen', 'init');
 
 echo $OUTPUT->footer();

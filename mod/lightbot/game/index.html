@@ -30,16 +30,8 @@ Exécutez votre programme en cliquant sur le bouton Exécuter. Si vous n'êtes p
 
   <div id="lightbot" class="relative w-[980px] h-[740px]">
 
-    <div id="credits" class="absolute top-0 inset-x-0 h-5 text-center text-xs opacity-70">
-      Developed by <a href="http://www.haan.lu" target="_blank">Laurent Haan</a>. Interface by <a
-        href="http://www.zententia.net">Zenobia Homan</a>. Robot by <a
-        href="http://www.pixeljoint.com/forum/member_profile.asp?PF=2146">surt</a>. Music by <a
-        href="http://hektikmusic.newgrounds.com/" target="_blank">hektikmusic</a>. Original concept: <a
-        href="http://lightbot.com/" target="_blank">lightbot.com</a>.
-    </div>
-
     <div id="welcomeScreen"
-      class="lb-screen absolute top-5 inset-x-0 bottom-4 rounded-box bg-base-100 shadow overflow-hidden bg-no-repeat bg-left-top bg-cover"
+      class="lb-screen absolute top-0 inset-x-0 bottom-0 rounded-box bg-base-100 shadow overflow-hidden bg-no-repeat bg-left-top bg-cover"
       style="background-image: url('img/welcome_screen_bg.png');">
       <div class="absolute bottom-4 left-4 flex flex-wrap gap-2">
         <button class="helpButton btn btn-sm gap-2">
@@ -119,7 +111,7 @@ Exécutez votre programme en cliquant sur le bouton Exécuter. Si vous n'êtes p
     </div>
 
     <div id="achievementsScreen"
-      class="lb-screen hidden absolute top-5 inset-x-0 bottom-4 rounded-box bg-base-100 shadow p-6 flex flex-col gap-4">
+      class="lb-screen hidden absolute top-0 inset-x-0 bottom-0 rounded-box bg-base-100 shadow p-6 flex flex-col gap-4">
       <h1 class="text-3xl font-black uppercase" data-i18n="achievementsScreen.title"></h1>
       <ul id="achievementsList" class="list bg-base-200 rounded-box shadow overflow-auto"></ul>
       <div class="mt-auto">
@@ -132,7 +124,7 @@ Exécutez votre programme en cliquant sur le bouton Exécuter. Si vous n'êtes p
       </div>
     </div>
 
-    <div id="helpScreen" class="lb-screen hidden absolute top-5 inset-x-0 bottom-4 rounded-box bg-base-100 shadow p-6">
+    <div id="helpScreen" class="lb-screen hidden absolute top-0 inset-x-0 bottom-0 rounded-box bg-base-100 shadow p-6">
       <div class="grid grid-cols-[1fr_12px_400px] gap-6 h-full">
         <div id="helpScreenAccordion" class="space-y-2 overflow-auto pr-2 text-sm">
           <div class="collapse collapse-arrow bg-base-200 rounded-box" data-video="0">
@@ -227,7 +219,7 @@ Exécutez votre programme en cliquant sur le bouton Exécuter. Si vous n'êtes p
     </div>
 
     <div id="levelSelectScreen"
-      class="lb-screen hidden absolute top-5 inset-x-0 bottom-4 rounded-box bg-base-100 shadow p-6 flex flex-col gap-4">
+      class="lb-screen hidden absolute top-0 inset-x-0 bottom-0 rounded-box bg-base-100 shadow p-6 flex flex-col gap-4">
       <h1 class="text-3xl font-black uppercase" data-i18n="levelSelectScreen.title"></h1>
       <div id="levelList" class="flex flex-wrap gap-3 justify-start overflow-auto p-2"></div>
       <div class="mt-auto">
@@ -240,7 +232,7 @@ Exécutez votre programme en cliquant sur le bouton Exécuter. Si vous n'êtes p
       </div>
     </div>
 
-    <div id="gameScreen" class="lb-screen hidden absolute top-5 inset-x-0 bottom-4 rounded-box bg-base-100 shadow p-2">
+    <div id="gameScreen" class="lb-screen hidden absolute top-0 inset-x-0 bottom-0 rounded-box bg-base-100 shadow p-2">
       <div class="grid grid-cols-[690px_1fr] gap-2 h-full">
         <div class="relative">
           <div id="canvasContainer" class="bg-base-200 rounded-box overflow-hidden">
@@ -398,10 +390,6 @@ Exécutez votre programme en cliquant sur le bouton Exécuter. Si vous n'êtes p
       </div>
     </div>
 
-    <div id="credits2" class="absolute bottom-0 inset-x-0 h-4 text-center text-xs opacity-70">
-      <div style="float:left;"></div>
-      <div style="float:right;"></div>
-    </div>
   </div>
 
   <dialog id="levelCompleteDialog" class="modal">
