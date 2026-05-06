@@ -8,6 +8,8 @@ A Moodle activity module that embeds the Lightbot puzzle game and tracks each st
 - Persists best medal per (instance, user, level) in the Moodle DB
 - Single grade item per activity; teacher chooses **completion %** or **mastery (gold) %** for the gradebook
 - Sidebar widget on the student view shows both metrics; student toggles which is foregrounded (preference persisted)
+- Fullscreen button on the Moodle activity view; the bundled game stays centered in fullscreen
+- Bundled game credits chrome is removed from the Moodle view to reduce visual noise
 - Teacher report: per-student × per-level medal grid + class summary by medal
 - Privacy API (GDPR) provider declared
 - Standard logging via `\mod_lightbot\event\level_completed`
@@ -17,6 +19,41 @@ A Moodle activity module that embeds the Lightbot puzzle game and tracks each st
 1. Copy the `lightbot/` directory into your Moodle codebase at `mod/lightbot/`.
 2. Visit *Site administration → Notifications* and complete the install.
 3. Add a Lightbot activity to any course.
+
+## Moodle upload ZIP
+
+Build the Moodle upload ZIP from this repo's `mod/` directory so the archive has
+`lightbot/` at its root:
+
+```bash
+cd /Users/sam/Desktop/lightbot/mod
+rm -f /Users/sam/Desktop/MoodleForFedora/plugins/mod_lightbot.zip
+zip -rq /Users/sam/Desktop/MoodleForFedora/plugins/mod_lightbot.zip lightbot -x '*.DS_Store' '*/.DS_Store' '__MACOSX/*'
+unzip -t /Users/sam/Desktop/MoodleForFedora/plugins/mod_lightbot.zip
+```
+
+Upload `/Users/sam/Desktop/MoodleForFedora/plugins/mod_lightbot.zip` through
+Moodle's plugin installer. Do not upload `/Users/sam/Desktop/lightbot/lightbot.zip`;
+that file is only the standalone game build when present, not the Moodle plugin.
+
+After packaging or live-copying changes into Moodle, purge Moodle caches so AMD
+assets such as `amd/build/fullscreen.min.js` refresh immediately.
+
+## View layout notes
+
+`view.php` owns the Moodle wrapper around the bundled game iframe. The fullscreen
+button requests fullscreen on `.lightbot-game-frame`; fullscreen CSS must override
+the iframe's inline dimensions with `!important` so the iframe fills the viewport.
+
+`game/index.html` is a fixed 980 × 740 game canvas. The Moodle bundle removes the
+top credits text and the empty bottom credits strip, then lets each game screen
+use the full canvas (`top-0` and `bottom-0`). This prevents the black bottom bar
+that appeared when the old credits area was left empty in fullscreen.
+
+Last verified locally on May 6, 2026:
+`http://10.59.21.130:8080/mod/lightbot/view.php?id=488`. The MoodleForFedora
+LAN IP can change; run `./start-lan.sh` from `/Users/sam/Desktop/MoodleForFedora`
+if that URL stops responding.
 
 ## Bundled game build
 
