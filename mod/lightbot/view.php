@@ -1,0 +1,118 @@
+<?php
+require(__DIR__ . '/../../config.php');
+require_once(__DIR__ . '/lib.php');
+require_once($CFG->libdir . '/completionlib.php');
+
+$id = required_param('id', PARAM_INT); // Course module ID.
+
+$cm = get_coursemodule_from_id('lightbot', $id, 0, false, MUST_EXIST);
+$course = $DB->get_record('course', ['id' => $cm->course], '*', MUST_EXIST);
+$lightbot = $DB->get_record('lightbot', ['id' => $cm->instance], '*', MUST_EXIST);
+
+require_login($course, true, $cm);
+$context = context_module::instance($cm->id);
+require_capability('mod/lightbot:view', $context);
+
+// Mark view in completion if enabled.
+$completion = new completion_info($course);
+$completion->set_module_viewed($cm);
+
+$PAGE->set_url('/mod/lightbot/view.php', ['id' => $cm->id]);
+$PAGE->set_title(format_string($lightbot->name));
+$PAGE->set_heading(format_string($course->fullname));
+$PAGE->set_context($context);
+$PAGE->set_activity_record($lightbot);
+
+// Build progress map for restore.
+$rows = $DB->get_records('lightbot_progress', [
+    'lightbotid' => $lightbot->id,
+    'userid' => $USER->id,
+], '', 'level, medal');
+$medalmap = new stdClass();
+$completioncount = 0;
+$masterycount = 0;
+foreach ($rows as $r) {
+    $level = (int)$r->level;
+    $medalmap->{$level} = (int)$r->medal;
+    if ((int)$r->medal >= LIGHTBOT_MEDAL_BRONZE) $completioncount++;
+    if ((int)$r->medal >= LIGHTBOT_MEDAL_GOLD) $masterycount++;
+}
+
+$prefview = get_user_preferences('mod_lightbot_view', 'completion');
+$canviewreport = has_capability('mod/lightbot:viewreport', $context);
+
+echo $OUTPUT->header();
+echo $OUTPUT->heading(format_string($lightbot->name));
+if (!empty($lightbot->intro)) {
+    echo $OUTPUT->box(format_module_intro('lightbot', $lightbot, $cm->id), 'generalbox', 'intro');
+}
+
+// Layout: sidebar + iframe.
+echo html_writer::start_div('lightbot-wrapper', ['style' => 'display:flex;gap:1rem;align-items:flex-start;flex-wrap:wrap;']);
+
+// Sidebar.
+echo html_writer::start_div('lightbot-sidebar', [
+    'style' => 'flex:0 0 240px;padding:1rem;border:1px solid var(--border-color,#ddd);border-radius:.5rem;',
+]);
+echo html_writer::tag('h4', s(get_string('pluginname', 'mod_lightbot')) . ' — '
+    . s(get_string($prefview === 'mastery' ? 'progress_mastery' : 'progress_completion', 'mod_lightbot')));
+echo html_writer::div('', 'lightbot-progress-display', [
+    'data-completion' => $completioncount,
+    'data-mastery' => $masterycount,
+    'data-total' => LIGHTBOT_TOTAL_LEVELS,
+    'data-view' => $prefview,
+    'style' => 'font-size:2rem;font-weight:bold;margin:.5rem 0;',
+]);
+echo html_writer::div('', 'lightbot-progress-detail', [
+    'style' => 'color:#666;margin-bottom:.75rem;',
+]);
+echo html_writer::tag('button',
+    s(get_string($prefview === 'mastery' ? 'progress_show_completion' : 'progress_show_mastery', 'mod_lightbot')),
+    ['type' => 'button', 'class' => 'btn btn-secondary lightbot-toggle-view', 'data-cmid' => $cm->id]);
+if ($canviewreport) {
+    $reporturl = new moodle_url('/mod/lightbot/report.php', ['id' => $cm->id]);
+    echo html_writer::tag('div',
+        html_writer::link($reporturl, s(get_string('view_report', 'mod_lightbot')), ['class' => 'btn btn-link']),
+        ['style' => 'margin-top:.5rem;']);
+}
+echo html_writer::end_div();
+
+// Game iframe. URL hash carries a namespace so the editor's saved-program keys
+// are scoped per (cmid, user) — prevents code leakage on shared browsers.
+$gameurl = new moodle_url('/mod/lightbot/game/index.html');
+$iframesrc = $gameurl->out(false) . '#ns=' . (int)$cm->id . '-' . (int)$USER->id;
+echo html_writer::start_div('lightbot-game', ['style' => 'flex:1 1 720px;min-width:600px;']);
+echo html_writer::tag('iframe', '', [
+    'id' => 'lightbot-iframe',
+    'src' => $iframesrc,
+    'style' => 'width:100%;height:720px;border:0;border-radius:.5rem;',
+    'title' => format_string($lightbot->name),
+    'allow' => 'autoplay; fullscreen',
+]);
+echo html_writer::end_div();
+
+echo html_writer::end_div();
+
+// Bootstrap data for the AMD bridge.
+$initdata = [
+    'cmid' => (int)$cm->id,
+    'medals' => $medalmap,
+    'completion' => $completioncount,
+    'mastery' => $masterycount,
+    'total' => LIGHTBOT_TOTAL_LEVELS,
+    'view' => $prefview,
+    'metric' => $lightbot->gradingmetric,
+    'strings' => [
+        'showCompletion' => get_string('progress_show_completion', 'mod_lightbot'),
+        'showMastery' => get_string('progress_show_mastery', 'mod_lightbot'),
+        'progressCompletion' => get_string('progress_completion', 'mod_lightbot'),
+        'progressMastery' => get_string('progress_mastery', 'mod_lightbot'),
+        'levelsCompleted' => get_string('levels_completed', 'mod_lightbot',
+            (object)['done' => '__DONE__', 'total' => '__TOTAL__']),
+    ],
+];
+
+$PAGE->requires->js_call_amd('mod_lightbot/bridge', 'init', [$initdata]);
+$PAGE->requires->js_call_amd('mod_lightbot/view_toggle', 'init', [$initdata]);
+
+echo $OUTPUT->footer();

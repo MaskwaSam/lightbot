@@ -1,0 +1,5 @@
+.DS_Store
+node_modules/
+
+# Stray root install artifact from an early misplaced `npm install`.
+/package-lock.json
