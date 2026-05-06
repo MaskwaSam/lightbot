@@ -15,7 +15,7 @@ class mod_lightbot_mod_form extends moodleform_mod {
 
         $this->standard_intro_elements();
 
-        $mform->addElement('header', 'gradingsection', get_string('grade'));
+        $mform->addElement('header', 'gradingsection', get_string('gradingsection', 'mod_lightbot'));
         $mform->addElement('select', 'gradingmetric', get_string('gradingmetric', 'mod_lightbot'), [
             'completion' => get_string('gradingmetric_completion', 'mod_lightbot'),
             'mastery'    => get_string('gradingmetric_mastery', 'mod_lightbot'),

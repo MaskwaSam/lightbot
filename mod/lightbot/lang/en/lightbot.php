@@ -12,6 +12,7 @@ $string['lightbot:viewreport'] = 'View Lightbot class report';
 $string['lightbot:submit'] = 'Submit Lightbot progress';
 
 $string['gradingmetric'] = 'Grading metric';
+$string['gradingsection'] = 'Grade';
 $string['gradingmetric_help'] = 'Choose what counts toward the gradebook score. Completion = any medal earned. Mastery = gold medal earned.';
 $string['gradingmetric_completion'] = 'Completion (any medal)';
 $string['gradingmetric_mastery'] = 'Mastery (gold medal)';
