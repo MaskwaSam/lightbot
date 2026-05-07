@@ -23,19 +23,31 @@ function postRestoreToFrame() {
         iframe.contentWindow.postMessage({
             source: 'lightbot-host',
             event: 'restore',
-            medals: initialPayload.medals || {}
+            medals: initialPayload.medals || {},
+            reviewSolution: initialPayload.reviewSolution || null
         }, expectedOrigin);
     } catch (e) { /* iframe not ready yet — load handler / gameReady will retry */ }
 }
 
 function handleLevelComplete(data) {
+    if (initialPayload && initialPayload.reviewMode) {
+        return;
+    }
     const args = {
         cmid: cmid,
         level: parseInt(data.level, 10),
         medal: parseInt(data.medal, 10),
-        instructions: parseInt(data.instructions, 10) || 0
+        instructions: parseInt(data.instructions, 10) || 0,
+        programjson: ''
     };
     if (isNaN(args.level) || isNaN(args.medal)) return;
+    if (data.program) {
+        try {
+            args.programjson = JSON.stringify(data.program);
+        } catch (e) {
+            args.programjson = '';
+        }
+    }
 
     const request = Ajax.call([{
         methodname: 'mod_lightbot_record_progress',

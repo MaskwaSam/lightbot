@@ -32,7 +32,7 @@ if ($users) {
     $inparams['lightbotid'] = $lightbot->id;
     $rows = $DB->get_records_select('lightbot_progress',
         "lightbotid = :lightbotid AND userid {$insql}", $inparams,
-        '', 'id, userid, level, medal, instructions, timecompleted');
+        '', 'id, userid, level, medal, instructions, programjson, timecompleted');
 } else {
     $rows = [];
 }
@@ -152,10 +152,26 @@ foreach ($users as $u) {
         if (isset($userprog[$i])) {
             $m = (int)$userprog[$i]->medal;
             list($label, $colour, $title, $textcolour) = $medalclass[$m] + [3 => '#fff'];
-            $cell = html_writer::tag('span', s($label), [
+            $badge = html_writer::tag('span', s($label), [
                 'title' => $title,
                 'style' => 'display:inline-block;width:1.6em;height:1.6em;line-height:1.6em;text-align:center;'
                     . 'border-radius:50%;background:' . $colour . ';color:' . $textcolour . ';font-weight:bold;',
+            ]);
+            $count = html_writer::tag('span', (int)$userprog[$i]->instructions, [
+                'style' => 'display:block;font-size:.75em;line-height:1.2;color:#555;margin-top:.15rem;',
+            ]);
+            $reviewurl = new moodle_url('/mod/lightbot/view.php', [
+                'id' => $cm->id,
+                'reviewuserid' => $u->id,
+                'reviewlevel' => $i,
+            ]);
+            $cell = html_writer::link($reviewurl, $badge . $count, [
+                'title' => get_string('review_solution_link', 'mod_lightbot', (object)[
+                    'student' => fullname($u),
+                    'level' => $i,
+                    'instructions' => (int)$userprog[$i]->instructions,
+                ]),
+                'style' => 'display:inline-block;text-align:center;text-decoration:none;',
             ]);
             $compcount++;
             if ($m >= LIGHTBOT_MEDAL_GOLD)   $masterycount++;

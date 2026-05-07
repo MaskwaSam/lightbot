@@ -69,6 +69,116 @@ function lightbot_is_plausible_completion($level, $instructions) {
     return $instructions >= $thresholds[$level]['gold'];
 }
 
+function lightbot_array_is_list($value) {
+    if (!is_array($value)) {
+        return false;
+    }
+    $i = 0;
+    foreach (array_keys($value) as $key) {
+        if ($key !== $i++) {
+            return false;
+        }
+    }
+    return true;
+}
+
+function lightbot_clean_program_nodes($nodes, &$instructioncount, $depth = 0) {
+    if (!is_array($nodes) || !lightbot_array_is_list($nodes)) {
+        throw new \invalid_parameter_exception('program must be a list');
+    }
+    if ($depth > 20) {
+        throw new \invalid_parameter_exception('program nesting too deep');
+    }
+
+    $out = [];
+    $allowed = ['walk', 'jump', 'light', 'turnLeft', 'turnRight', 'repeat'];
+    foreach ($nodes as $node) {
+        if (!is_array($node)) {
+            throw new \invalid_parameter_exception('program instruction must be an object');
+        }
+        $type = isset($node['type']) ? $node['type'] : (isset($node['name']) ? $node['name'] : '');
+        if (!in_array($type, $allowed, true)) {
+            throw new \invalid_parameter_exception('program instruction type is invalid');
+        }
+        $instructioncount++;
+        if ($instructioncount > 1000) {
+            throw new \invalid_parameter_exception('program has too many instructions');
+        }
+
+        if ($type === 'repeat') {
+            $count = isset($node['count']) ? (int)$node['count'] : (isset($node['counter']) ? (int)$node['counter'] : 2);
+            if ($count < 1) {
+                $count = 1;
+            } else if ($count > 99) {
+                $count = 99;
+            }
+            $body = isset($node['body']) && is_array($node['body']) ? $node['body'] : [];
+            $out[] = [
+                'type' => 'repeat',
+                'count' => $count,
+                'body' => lightbot_clean_program_nodes($body, $instructioncount, $depth + 1),
+            ];
+        } else {
+            $out[] = ['type' => $type];
+        }
+    }
+
+    return $out;
+}
+
+function lightbot_normalize_program_json($raw, &$instructioncount = null) {
+    $instructioncount = 0;
+    $raw = trim((string)$raw);
+    if ($raw === '') {
+        return '';
+    }
+    if (strlen($raw) > 65535) {
+        throw new \invalid_parameter_exception('program is too large');
+    }
+
+    $decoded = json_decode($raw, true);
+    if (json_last_error() !== JSON_ERROR_NONE || !is_array($decoded)) {
+        throw new \invalid_parameter_exception('program must be valid json');
+    }
+
+    if (lightbot_array_is_list($decoded)) {
+        $program = $decoded;
+    } else if (isset($decoded['program']) && is_array($decoded['program'])) {
+        $program = $decoded['program'];
+    } else {
+        throw new \invalid_parameter_exception('program payload is invalid');
+    }
+
+    $program = lightbot_clean_program_nodes($program, $instructioncount);
+    if (!$program) {
+        return '';
+    }
+
+    return json_encode([
+        'version' => 1,
+        'program' => $program,
+    ], JSON_UNESCAPED_SLASHES);
+}
+
+function lightbot_program_payload_from_json($programjson) {
+    $programjson = trim((string)$programjson);
+    if ($programjson === '') {
+        return [];
+    }
+
+    $decoded = json_decode($programjson, true);
+    if (!is_array($decoded)) {
+        return [];
+    }
+    if (lightbot_array_is_list($decoded)) {
+        return $decoded;
+    }
+    if (isset($decoded['program']) && is_array($decoded['program'])) {
+        return $decoded['program'];
+    }
+    return [];
+}
+
 function lightbot_supports($feature) {
     switch ($feature) {
         case FEATURE_MOD_INTRO:               return true;

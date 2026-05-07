@@ -21,6 +21,7 @@ class record_progress extends external_api {
             'level'        => new external_value(PARAM_INT, 'Level number (0-based)'),
             'medal'        => new external_value(PARAM_INT, 'Medal: 1=none 2=bronze 3=silver 4=gold'),
             'instructions' => new external_value(PARAM_INT, 'Instruction count', VALUE_DEFAULT, 0),
+            'programjson'  => new external_value(PARAM_RAW, 'Serialized best program JSON', VALUE_DEFAULT, ''),
         ]);
     }
 
@@ -36,7 +37,7 @@ class record_progress extends external_api {
         ]);
     }
 
-    public static function execute($cmid, $level, $medal, $instructions = 0) {
+    public static function execute($cmid, $level, $medal, $instructions = 0, $programjson = '') {
         global $DB, $USER;
 
         $params = self::validate_parameters(self::execute_parameters(), [
@@ -44,6 +45,7 @@ class record_progress extends external_api {
             'level' => $level,
             'medal' => $medal,
             'instructions' => $instructions,
+            'programjson' => $programjson,
         ]);
 
         if ($params['level'] < 0 || $params['level'] >= LIGHTBOT_TOTAL_LEVELS) {
@@ -54,6 +56,14 @@ class record_progress extends external_api {
         }
         if ($params['instructions'] < 0 || $params['instructions'] > 1000) {
             throw new \invalid_parameter_exception('instructions out of range');
+        }
+
+        $programinstructions = 0;
+        $programjson = lightbot_normalize_program_json($params['programjson'], $programinstructions);
+        if ($programjson !== '' && $programinstructions !== (int)$params['instructions']) {
+            // Keep the progress attempt, but do not store a program that does not
+            // match the claimed instruction count.
+            $programjson = '';
         }
 
         // Server-side consistency check: derive the medal from the claimed
@@ -96,18 +106,37 @@ class record_progress extends external_api {
                 'level' => $params['level'],
                 'medal' => $effectivemedal,
                 'instructions' => $params['instructions'],
+                'programjson' => $programjson,
                 'timecompleted' => $now,
             ];
             $DB->insert_record('lightbot_progress', $row);
             $updated = true;
             $storedmedal = $effectivemedal;
-        } else if ($existing && $effectivemedal > $existing->medal) {
-            $existing->medal = $effectivemedal;
-            $existing->instructions = $params['instructions'];
-            $existing->timecompleted = $now;
-            $DB->update_record('lightbot_progress', $existing);
-            $updated = true;
-            $storedmedal = $effectivemedal;
+        } else if ($existing && $plausiblecompletion) {
+            $existinginstructions = (int)$existing->instructions;
+            $existingprogramjson = isset($existing->programjson) ? trim((string)$existing->programjson) : '';
+            $bettermedal = $effectivemedal > (int)$existing->medal;
+            $bettercount = $effectivemedal === (int)$existing->medal
+                && (int)$params['instructions'] > 0
+                && ($existinginstructions === 0 || (int)$params['instructions'] < $existinginstructions);
+            $fillsmissingprogram = $effectivemedal === (int)$existing->medal
+                && (int)$params['instructions'] === $existinginstructions
+                && $programjson !== ''
+                && $existingprogramjson === '';
+
+            if (!$bettermedal && !$bettercount && !$fillsmissingprogram) {
+                $storedmedal = (int)$existing->medal;
+            } else {
+                $existing->medal = $effectivemedal;
+                $existing->instructions = $params['instructions'];
+                if ($bettermedal || $bettercount || $programjson !== '') {
+                    $existing->programjson = $programjson;
+                }
+                $existing->timecompleted = $now;
+                $DB->update_record('lightbot_progress', $existing);
+                $updated = true;
+                $storedmedal = $effectivemedal;
+            }
         } else {
             $storedmedal = $existing ? (int)$existing->medal : LIGHTBOT_MEDAL_NONE;
         }

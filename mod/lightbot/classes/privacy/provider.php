@@ -23,6 +23,7 @@ class provider implements
             'level' => 'privacy:metadata:lightbot_progress:level',
             'medal' => 'privacy:metadata:lightbot_progress:medal',
             'instructions' => 'privacy:metadata:lightbot_progress:instructions',
+            'programjson' => 'privacy:metadata:lightbot_progress:programjson',
             'timecompleted' => 'privacy:metadata:lightbot_progress:timecompleted',
         ], 'privacy:metadata:lightbot_progress');
         $collection->add_user_preference('mod_lightbot_view',
@@ -81,6 +82,7 @@ class provider implements
                     'level' => (int)$r->level,
                     'medal' => (int)$r->medal,
                     'instructions' => (int)$r->instructions,
+                    'programjson' => isset($r->programjson) ? $r->programjson : '',
                     'timecompleted' => userdate($r->timecompleted),
                 ];
             }
