@@ -3,6 +3,7 @@ require(__DIR__ . '/../../config.php');
 require_once(__DIR__ . '/lib.php');
 
 $id = required_param('id', PARAM_INT); // Course module ID.
+$activeonly = optional_param('activeonly', 0, PARAM_BOOL);
 
 $cm = get_coursemodule_from_id('lightbot', $id, 0, false, MUST_EXIST);
 $course = $DB->get_record('course', ['id' => $cm->course], '*', MUST_EXIST);
@@ -12,7 +13,11 @@ require_login($course, true, $cm);
 $context = context_module::instance($cm->id);
 require_capability('mod/lightbot:viewreport', $context);
 
-$PAGE->set_url('/mod/lightbot/report.php', ['id' => $cm->id]);
+$pageparams = ['id' => $cm->id];
+if ($activeonly) {
+    $pageparams['activeonly'] = 1;
+}
+$PAGE->set_url('/mod/lightbot/report.php', $pageparams);
 $PAGE->set_title(format_string($lightbot->name) . ' — ' . get_string('report_title', 'mod_lightbot'));
 $PAGE->set_heading(format_string($course->fullname));
 $PAGE->set_context($context);
@@ -42,8 +47,24 @@ foreach ($rows as $r) {
     }
 }
 
+if ($activeonly) {
+    foreach ($users as $userid => $user) {
+        if (empty($progress[$userid])) {
+            unset($users[$userid]);
+        }
+    }
+}
+
+$visibleuserids = array_fill_keys(array_keys($users), true);
+$visiblerows = [];
+foreach ($rows as $r) {
+    if (isset($visibleuserids[$r->userid])) {
+        $visiblerows[] = $r;
+    }
+}
+
 $medalclass = [
-    LIGHTBOT_MEDAL_NONE => ['—', '#bbb', get_string('medal_none', 'mod_lightbot')],
+    LIGHTBOT_MEDAL_NONE => ['C', '#bae6fd', get_string('medal_completed_no_medal', 'mod_lightbot'), '#075985'],
     LIGHTBOT_MEDAL_BRONZE => ['B', '#cd7f32', get_string('medal_bronze', 'mod_lightbot')],
     LIGHTBOT_MEDAL_SILVER => ['S', '#9ca3af', get_string('medal_silver', 'mod_lightbot')],
     LIGHTBOT_MEDAL_GOLD => ['G', '#f5c518', get_string('medal_gold', 'mod_lightbot')],
@@ -52,20 +73,37 @@ $medalclass = [
 echo $OUTPUT->header();
 echo $OUTPUT->heading(format_string($lightbot->name) . ' — ' . get_string('report_title', 'mod_lightbot'));
 
+echo html_writer::div(
+    html_writer::link(new moodle_url('/mod/lightbot/report.php', ['id' => $cm->id]),
+        get_string('report_filter_all', 'mod_lightbot'),
+        ['class' => 'btn ' . ($activeonly ? 'btn-secondary' : 'btn-primary')])
+    . ' '
+    . html_writer::link(new moodle_url('/mod/lightbot/report.php', ['id' => $cm->id, 'activeonly' => 1]),
+        get_string('report_filter_active', 'mod_lightbot'),
+        ['class' => 'btn ' . ($activeonly ? 'btn-primary' : 'btn-secondary')]),
+    'lightbot-report-filter',
+    ['style' => 'margin:0 0 1rem;']
+);
+
 if (!$users) {
-    echo $OUTPUT->notification(get_string('report_no_progress', 'mod_lightbot'), 'info');
+    echo $OUTPUT->notification(get_string($activeonly ? 'report_no_active_progress' : 'report_no_progress', 'mod_lightbot'), 'info');
     echo $OUTPUT->footer();
     exit;
 }
 
 // Class summary: count of each medal per level.
 $summary = array_fill(0, LIGHTBOT_TOTAL_LEVELS, [
+    LIGHTBOT_MEDAL_NONE => 0,
     LIGHTBOT_MEDAL_BRONZE => 0,
     LIGHTBOT_MEDAL_SILVER => 0,
     LIGHTBOT_MEDAL_GOLD => 0,
 ]);
-foreach ($rows as $r) {
+foreach ($visiblerows as $r) {
     $m = (int)$r->medal;
+    if (!isset($summary[$r->level])) {
+        continue;
+    }
+    $summary[$r->level][LIGHTBOT_MEDAL_NONE]++;
     if ($m >= LIGHTBOT_MEDAL_BRONZE) $summary[$r->level][LIGHTBOT_MEDAL_BRONZE]++;
     if ($m >= LIGHTBOT_MEDAL_SILVER) $summary[$r->level][LIGHTBOT_MEDAL_SILVER]++;
     if ($m >= LIGHTBOT_MEDAL_GOLD)   $summary[$r->level][LIGHTBOT_MEDAL_GOLD]++;
@@ -82,8 +120,8 @@ for ($i = 0; $i < LIGHTBOT_TOTAL_LEVELS; $i++) {
 }
 $summarytable->head = $summaryhead;
 $nusers = count($users);
-foreach ([LIGHTBOT_MEDAL_BRONZE => 'medal_bronze', LIGHTBOT_MEDAL_SILVER => 'medal_silver', LIGHTBOT_MEDAL_GOLD => 'medal_gold'] as $m => $skey) {
-    $row = [get_string($skey, 'mod_lightbot') . '+'];
+foreach ([LIGHTBOT_MEDAL_NONE => 'report_completed', LIGHTBOT_MEDAL_BRONZE => 'medal_bronze', LIGHTBOT_MEDAL_SILVER => 'medal_silver', LIGHTBOT_MEDAL_GOLD => 'medal_gold'] as $m => $skey) {
+    $row = [get_string($skey, 'mod_lightbot') . ($m === LIGHTBOT_MEDAL_NONE ? '' : '+')];
     for ($i = 0; $i < LIGHTBOT_TOTAL_LEVELS; $i++) {
         $c = $summary[$i][$m];
         $pct = $nusers ? round(($c / $nusers) * 100) : 0;
@@ -113,13 +151,13 @@ foreach ($users as $u) {
     for ($i = 0; $i < LIGHTBOT_TOTAL_LEVELS; $i++) {
         if (isset($userprog[$i])) {
             $m = (int)$userprog[$i]->medal;
-            list($label, $colour, $title) = $medalclass[$m];
+            list($label, $colour, $title, $textcolour) = $medalclass[$m] + [3 => '#fff'];
             $cell = html_writer::tag('span', s($label), [
                 'title' => $title,
                 'style' => 'display:inline-block;width:1.6em;height:1.6em;line-height:1.6em;text-align:center;'
-                    . 'border-radius:50%;background:' . $colour . ';color:#fff;font-weight:bold;',
+                    . 'border-radius:50%;background:' . $colour . ';color:' . $textcolour . ';font-weight:bold;',
             ]);
-            if ($m >= LIGHTBOT_MEDAL_BRONZE) $compcount++;
+            $compcount++;
             if ($m >= LIGHTBOT_MEDAL_GOLD)   $masterycount++;
         } else {
             $cell = html_writer::tag('span', '·', ['style' => 'color:#ccc;']);

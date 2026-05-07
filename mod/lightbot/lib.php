@@ -61,6 +61,14 @@ function lightbot_medal_for_instructions($level, $instructions) {
     return LIGHTBOT_MEDAL_NONE;
 }
 
+function lightbot_is_plausible_completion($level, $instructions) {
+    $thresholds = lightbot_level_thresholds();
+    if (!isset($thresholds[$level]) || $instructions <= 0) {
+        return false;
+    }
+    return $instructions >= $thresholds[$level]['gold'];
+}
+
 function lightbot_supports($feature) {
     switch ($feature) {
         case FEATURE_MOD_INTRO:               return true;
@@ -143,12 +151,15 @@ function lightbot_calculate_score($lightbot, $userid) {
     if (!$rows) {
         return 0.0;
     }
-    $threshold = ($lightbot->gradingmetric === 'mastery') ? LIGHTBOT_MEDAL_GOLD : LIGHTBOT_MEDAL_BRONZE;
     $count = 0;
-    foreach ($rows as $r) {
-        if ((int)$r->medal >= $threshold) {
-            $count++;
+    if ($lightbot->gradingmetric === 'mastery') {
+        foreach ($rows as $r) {
+            if ((int)$r->medal >= LIGHTBOT_MEDAL_GOLD) {
+                $count++;
+            }
         }
+    } else {
+        $count = count($rows);
     }
     return ((float)$count / LIGHTBOT_TOTAL_LEVELS) * (float)$lightbot->grademax;
 }

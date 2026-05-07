@@ -26,9 +26,9 @@ class record_progress extends external_api {
 
     public static function execute_returns() {
         return new external_single_structure([
-            'updated'    => new external_value(PARAM_BOOL, 'Whether the stored medal was upgraded'),
+            'updated'    => new external_value(PARAM_BOOL, 'Whether stored progress changed'),
             'medal'      => new external_value(PARAM_INT, 'Stored medal after this call'),
-            'completion' => new external_value(PARAM_INT, 'Levels with at least bronze'),
+            'completion' => new external_value(PARAM_INT, 'Completed levels'),
             'mastery'    => new external_value(PARAM_INT, 'Levels with gold'),
             'total'      => new external_value(PARAM_INT, 'Total level count'),
             'score'      => new external_value(PARAM_FLOAT, 'Computed gradebook score for the active metric; 0 when not graded'),
@@ -61,10 +61,11 @@ class record_progress extends external_api {
         // This blocks the trivial "POST medal:gold to all 16 levels" attack.
         // It does NOT block a determined cheater who reads the game source
         // and submits a valid (level, instructions) pair without playing.
+        $plausiblecompletion = lightbot_is_plausible_completion($params['level'], $params['instructions']);
         $derivedmedal = lightbot_medal_for_instructions($params['level'], $params['instructions']);
         $effectivemedal = min($params['medal'], $derivedmedal);
-        if ($effectivemedal < LIGHTBOT_MEDAL_BRONZE) {
-            // Below bronze threshold — nothing worth recording.
+        if (!$plausiblecompletion) {
+            // Below the per-level optimum — impossible without forgery.
             // Still return current aggregate so the client can refresh.
             $effectivemedal = LIGHTBOT_MEDAL_NONE;
         }
@@ -88,7 +89,7 @@ class record_progress extends external_api {
         ]);
 
         $now = time();
-        if (!$existing && $effectivemedal >= LIGHTBOT_MEDAL_BRONZE) {
+        if (!$existing && $plausiblecompletion) {
             $row = (object)[
                 'lightbotid' => $lightbot->id,
                 'userid' => $USER->id,
@@ -136,7 +137,7 @@ class record_progress extends external_api {
         $completion = 0;
         $mastery = 0;
         foreach ($rows as $r) {
-            if ((int)$r->medal >= LIGHTBOT_MEDAL_BRONZE) $completion++;
+            $completion++;
             if ((int)$r->medal >= LIGHTBOT_MEDAL_GOLD) $mastery++;
         }
 

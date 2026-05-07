@@ -5,12 +5,12 @@ A Moodle activity module that embeds the Lightbot puzzle game and tracks each st
 ## Features
 
 - Embeds Lightbot in an iframe; receives `postMessage` events on level completion
-- Persists best medal per (instance, user, level) in the Moodle DB
+- Persists completed levels and best medal per (instance, user, level) in the Moodle DB
 - Optional grade item per activity; teacher chooses **not graded**, **completion %**, or **mastery (gold) %**
 - Sidebar widget on the student view shows both metrics; student toggles which is foregrounded (preference persisted)
 - Fullscreen button on the Moodle activity view; the bundled game stays centered in fullscreen
 - Bundled game credits chrome is removed from the Moodle view to reduce visual noise
-- Teacher report: per-student × per-level medal grid + class summary by medal
+- Teacher report: per-student × per-level completion/medal grid, active-student filter, and class summary by completion/medal
 - Privacy API (GDPR) provider declared
 - Standard logging via `\mod_lightbot\event\level_completed`
 
@@ -71,17 +71,17 @@ cp -R dist/. /path/to/moodle/mod/lightbot/game/
 `lightbot_calculate_score()` in `lib.php`:
 
 - **Not Graded** mode: no Moodle grade item; progress and reports still work
-- **Completion** mode: `(levels with medal ≥ bronze) / 16 × grademax`
+- **Completion** mode: `(completed levels) / 16 × grademax`
 - **Mastery** mode:    `(levels with gold) / 16 × grademax`
 
 Default metric is completion and default grademax is 100; override per activity in the form.
 
 ## Webservice
 
-`mod_lightbot_record_progress` accepts `{cmid, level, medal, instructions}`. Capability: `mod/lightbot:submit`. Only writes on improvement (mirrors the game's own behaviour). Returns aggregate `{completion, mastery, total, score, metric}` so the sidebar can refresh without a reload.
+`mod_lightbot_record_progress` accepts `{cmid, level, medal, instructions}`. Capability: `mod/lightbot:submit`. It records a completed level even when the result is no medal, and upgrades existing rows only when medal quality improves. Returns aggregate `{completion, mastery, total, score, metric}` so the sidebar can refresh without a reload.
 
 ## Tamper resistance (read this)
 
-Server-side validation derives the medal from the claimed `instructions` count using a per-level threshold table (`lightbot_level_thresholds()` in `lib.php`, mirrored from `Lightbot/src/lightbot/lightbot.model.map.js`). The gold threshold is treated as the per-level *minimum solvable* instruction count, so submissions below it are rejected outright (this blocks the `instructions: 1` → gold attack). Above that, a submission with too many `instructions` is downgraded to whatever the count actually deserves; rows below bronze are rejected.
+Server-side validation derives the medal from the claimed `instructions` count using a per-level threshold table (`lightbot_level_thresholds()` in `lib.php`, mirrored from `Lightbot/src/lightbot/lightbot.model.map.js`). The gold threshold is treated as the per-level *minimum solvable* instruction count, so submissions below it are rejected outright (this blocks the `instructions: 1` → gold attack). Above that, a submission with too many `instructions` is downgraded to whatever the count actually deserves; solved rows above bronze are kept as completed with no medal.
 
 This stops casual gradebook tampering (open devtools, paste a forged AJAX call). It does **not** stop a determined cheater who reads the public game source and submits a valid `(level, instructions)` pair within the legitimate range — the threshold check only proves the count is *plausible*, not that the student actually played. If that's a concern, do not use this plugin for high-stakes grading — treat scores as engagement signal, not assessment of independent work.

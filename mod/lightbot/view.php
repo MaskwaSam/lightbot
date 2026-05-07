@@ -34,7 +34,7 @@ $masterycount = 0;
 foreach ($rows as $r) {
     $level = (int)$r->level;
     $medalmap->{$level} = (int)$r->medal;
-    if ((int)$r->medal >= LIGHTBOT_MEDAL_BRONZE) $completioncount++;
+    $completioncount++;
     if ((int)$r->medal >= LIGHTBOT_MEDAL_GOLD) $masterycount++;
 }
 
