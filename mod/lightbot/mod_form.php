@@ -20,6 +20,7 @@ class mod_lightbot_mod_form extends moodleform_mod {
             'notgraded' => get_string('gradingmetric_notgraded', 'mod_lightbot'),
             'completion' => get_string('gradingmetric_completion', 'mod_lightbot'),
             'mastery'    => get_string('gradingmetric_mastery', 'mod_lightbot'),
+            'hybrid'     => get_string('gradingmetric_hybrid', 'mod_lightbot'),
         ]);
         $mform->setDefault('gradingmetric', 'completion');
         $mform->addHelpButton('gradingmetric', 'gradingmetric', 'mod_lightbot');

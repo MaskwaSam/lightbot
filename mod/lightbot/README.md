@@ -6,7 +6,7 @@ A Moodle activity module that embeds the Lightbot puzzle game and tracks each st
 
 - Embeds Lightbot in an iframe; receives `postMessage` events on level completion
 - Persists completed levels and best medal per (instance, user, level) in the Moodle DB
-- Optional grade item per activity; teacher chooses **not graded**, **completion %**, or **mastery (gold) %**
+- Optional grade item per activity; teacher chooses **not graded**, **completion %**, **mastery (gold) %**, or **hybrid %**
 - Sidebar widget on the student view shows both metrics; student toggles which is foregrounded (preference persisted)
 - Fullscreen button on the Moodle activity view; the bundled game stays centered in fullscreen
 - Bundled game credits chrome is removed from the Moodle view to reduce visual noise
@@ -73,6 +73,7 @@ cp -R dist/. /path/to/moodle/mod/lightbot/game/
 - **Not Graded** mode: no Moodle grade item; progress and reports still work
 - **Completion** mode: `(completed levels) / 16 × grademax`
 - **Mastery** mode:    `(levels with gold) / 16 × grademax`
+- **Hybrid** mode:     `50% × completed-level ratio + 50% × gold-medal ratio`, then scaled by `grademax`
 
 Default metric is completion and default grademax is 100; override per activity in the form.
 

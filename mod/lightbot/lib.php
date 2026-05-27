@@ -261,17 +261,24 @@ function lightbot_calculate_score($lightbot, $userid) {
     if (!$rows) {
         return 0.0;
     }
-    $count = 0;
-    if ($lightbot->gradingmetric === 'mastery') {
-        foreach ($rows as $r) {
-            if ((int)$r->medal >= LIGHTBOT_MEDAL_GOLD) {
-                $count++;
-            }
+    $completioncount = count($rows);
+    $masterycount = 0;
+    foreach ($rows as $r) {
+        if ((int)$r->medal >= LIGHTBOT_MEDAL_GOLD) {
+            $masterycount++;
         }
-    } else {
-        $count = count($rows);
     }
-    return ((float)$count / LIGHTBOT_TOTAL_LEVELS) * (float)$lightbot->grademax;
+    $grademax = (float)$lightbot->grademax;
+
+    if ($lightbot->gradingmetric === 'mastery') {
+        return ((float)$masterycount / LIGHTBOT_TOTAL_LEVELS) * $grademax;
+    }
+    if ($lightbot->gradingmetric === 'hybrid') {
+        $completionratio = (float)$completioncount / LIGHTBOT_TOTAL_LEVELS;
+        $masteryratio = (float)$masterycount / LIGHTBOT_TOTAL_LEVELS;
+        return (($completionratio * 0.5) + ($masteryratio * 0.5)) * $grademax;
+    }
+    return ((float)$completioncount / LIGHTBOT_TOTAL_LEVELS) * $grademax;
 }
 
 require_once($CFG->libdir . '/gradelib.php');

@@ -17,5 +17,9 @@ function xmldb_lightbot_upgrade($oldversion) {
         upgrade_mod_savepoint(true, 2026050701, 'lightbot');
     }
 
+    if ($oldversion < 2026052700) {
+        upgrade_mod_savepoint(true, 2026052700, 'lightbot');
+    }
+
     return true;
 }

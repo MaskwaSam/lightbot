@@ -13,10 +13,11 @@ $string['lightbot:submit'] = 'Submit Lightbot progress';
 
 $string['gradingmetric'] = 'Grading metric';
 $string['gradingsection'] = 'Grade';
-$string['gradingmetric_help'] = 'Choose what counts toward the gradebook score. Not Graded keeps Lightbot out of the gradebook while still tracking progress. Completion = any level completed. Mastery = gold medal earned.';
+$string['gradingmetric_help'] = 'Choose what counts toward the gradebook score. Not Graded keeps Lightbot out of the gradebook while still tracking progress. Completion = any level completed. Mastery = gold medal earned. Hybrid = 50% for completing levels and 50% for earning gold medals.';
 $string['gradingmetric_notgraded'] = 'Not Graded';
 $string['gradingmetric_completion'] = 'Completion (level completed)';
 $string['gradingmetric_mastery'] = 'Mastery (gold medal)';
+$string['gradingmetric_hybrid'] = 'Hybrid (50% completion + 50% gold medals)';
 
 $string['progress_completion'] = 'Levels completed';
 $string['progress_mastery'] = 'Levels mastered (gold)';
