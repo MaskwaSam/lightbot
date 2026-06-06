@@ -182,7 +182,7 @@ function lightbot_program_payload_from_json($programjson) {
 function lightbot_supports($feature) {
     switch ($feature) {
         case FEATURE_MOD_INTRO:               return true;
-        case FEATURE_BACKUP_MOODLE2:          return false; // Backup classes not yet shipped.
+        case FEATURE_BACKUP_MOODLE2:          return true;
         case FEATURE_GRADE_HAS_GRADE:         return true;
         case FEATURE_GROUPS:                  return false;
         case FEATURE_GROUPINGS:               return false;
