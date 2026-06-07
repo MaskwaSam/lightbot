@@ -198,6 +198,25 @@ function lightbot_is_graded($lightbot) {
     return !isset($lightbot->gradingmetric) || $lightbot->gradingmetric !== 'notgraded';
 }
 
+function lightbot_get_coursemodule_info($coursemodule) {
+    global $DB;
+
+    $info = new cached_cm_info();
+    $info->customdata['filtericon'] = false;
+
+    $lightbot = $DB->get_record('lightbot', ['id' => $coursemodule->instance], 'id, name, intro, introformat');
+    if (!$lightbot) {
+        return $info;
+    }
+
+    $info->name = $lightbot->name;
+    if ($coursemodule->showdescription) {
+        $info->content = format_module_intro('lightbot', $lightbot, $coursemodule->id, false);
+    }
+
+    return $info;
+}
+
 function lightbot_add_instance(stdClass $data, $mform = null) {
     global $DB;
     $data->timecreated = time();

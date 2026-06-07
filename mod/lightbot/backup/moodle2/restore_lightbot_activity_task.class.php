@@ -31,4 +31,18 @@ class restore_lightbot_activity_task extends restore_activity_task {
             new restore_decode_rule('LIGHTBOTINDEX', '/mod/lightbot/index.php?id=$1', 'course'),
         ];
     }
+
+    public static function define_restore_log_rules() {
+        return [
+            new restore_log_rule('lightbot', 'add', 'view.php?id={course_module}', '{lightbot}'),
+            new restore_log_rule('lightbot', 'update', 'view.php?id={course_module}', '{lightbot}'),
+            new restore_log_rule('lightbot', 'view', 'view.php?id={course_module}', '{lightbot}'),
+        ];
+    }
+
+    public static function define_restore_log_rules_for_course() {
+        return [
+            new restore_log_rule('lightbot', 'view all', 'index.php?id={course}', null),
+        ];
+    }
 }
