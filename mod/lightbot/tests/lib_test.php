@@ -34,6 +34,25 @@ final class lib_test extends \advanced_testcase {
         $this->assertEqualsWithDelta(0.0, lightbot_calculate_score($lightbot, $user->id), 0.00001);
     }
 
+    public function test_sidebar_view_preference_persists_through_core_webservice(): void {
+        global $CFG;
+
+        $this->resetAfterTest();
+        $user = $this->getDataGenerator()->create_user();
+        $this->setUser($user);
+        require_once($CFG->dirroot . '/user/externallib.php');
+
+        \core_user_external::update_user_preferences(0, null, [[
+            'type' => 'mod_lightbot_view',
+            'value' => 'mastery',
+        ]]);
+
+        $this->assertSame(
+            'mastery',
+            get_user_preferences('mod_lightbot_view', null, $user->id)
+        );
+    }
+
     public function test_score_ignores_progress_from_an_older_reset_generation(): void {
         global $DB;
 

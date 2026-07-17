@@ -167,6 +167,25 @@ function lightbot_supports($feature) {
     }
 }
 
+/**
+ * Register user preferences owned by the Lightbot activity module.
+ *
+ * Moodle ignores preferences submitted through core_user_update_user_preferences
+ * unless the owning plugin registers them here.
+ *
+ * @return array Preference definitions keyed by preference name.
+ */
+function mod_lightbot_user_preferences(): array {
+    return [
+        'mod_lightbot_view' => [
+            'type' => PARAM_ALPHA,
+            'null' => NULL_NOT_ALLOWED,
+            'default' => 'completion',
+            'permissioncallback' => [core_user::class, 'is_current_user'],
+        ],
+    ];
+}
+
 function lightbot_is_graded($lightbot) {
     return !isset($lightbot->gradingmetric) || $lightbot->gradingmetric !== 'notgraded';
 }
