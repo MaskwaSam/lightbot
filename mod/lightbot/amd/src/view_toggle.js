@@ -7,6 +7,7 @@ let state = null;
 let displayEl = null;
 let detailEl = null;
 let toggleBtn = null;
+let headingEl = null;
 
 function fmtLevels(template, done, total) {
     return template.replace('__DONE__', done).replace('__TOTAL__', total);
@@ -18,6 +19,7 @@ function render() {
     const count = isMastery ? state.mastery : state.completion;
     const pct = state.total ? Math.round((count / state.total) * 100) : 0;
     displayEl.textContent = pct + '%';
+    headingEl.textContent = isMastery ? state.strings.progressMastery : state.strings.progressCompletion;
     detailEl.textContent = fmtLevels(state.strings.levelsCompleted, count, state.total);
     toggleBtn.textContent = isMastery ? state.strings.showCompletion : state.strings.showMastery;
 }
@@ -42,7 +44,8 @@ export const init = (payload) => {
     displayEl = document.querySelector('.lightbot-progress-display');
     detailEl = document.querySelector('.lightbot-progress-detail');
     toggleBtn = document.querySelector('.lightbot-toggle-view');
-    if (!displayEl || !detailEl || !toggleBtn) return;
+    headingEl = document.querySelector('.lightbot-progress-heading');
+    if (!displayEl || !detailEl || !toggleBtn || !headingEl) return;
     toggleBtn.addEventListener('click', onToggle);
     render();
 

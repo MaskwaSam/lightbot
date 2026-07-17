@@ -20,6 +20,7 @@ class provider implements
         $collection->add_database_table('lightbot_progress', [
             'userid' => 'privacy:metadata:lightbot_progress:userid',
             'lightbotid' => 'privacy:metadata:lightbot_progress:lightbotid',
+            'generation' => 'privacy:metadata:lightbot_progress:generation',
             'level' => 'privacy:metadata:lightbot_progress:level',
             'medal' => 'privacy:metadata:lightbot_progress:medal',
             'instructions' => 'privacy:metadata:lightbot_progress:instructions',
@@ -80,6 +81,7 @@ class provider implements
             foreach ($rows as $r) {
                 $export[] = [
                     'level' => (int)$r->level,
+                    'generation' => (int)($r->generation ?? 0),
                     'medal' => (int)$r->medal,
                     'instructions' => (int)$r->instructions,
                     'programjson' => isset($r->programjson) ? $r->programjson : '',

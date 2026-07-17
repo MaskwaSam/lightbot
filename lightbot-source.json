@@ -1,0 +1,8 @@
+{
+  "remote": "https://github.com/haan/Lightbot.git",
+  "baseCommit": "cfcce0420eba828318a41d13f7583fc9560bdfec",
+  "patch": "patches/lightbot-moodle.patch",
+  "packageLockSha256": "c054753c0f38d7be291d2bed4d922a9d9ef1ff8275381c4351e572f861b85f76",
+  "defaultSource": "Lightbot",
+  "output": "mod/lightbot/game"
+}

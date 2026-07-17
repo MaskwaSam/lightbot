@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<XMLDB PATH="mod/lightbot/db" VERSION="20260507" COMMENT="Lightbot activity module schema">
+<XMLDB PATH="mod/lightbot/db" VERSION="20260715" COMMENT="Lightbot activity module schema">
   <TABLES>
     <TABLE NAME="lightbot" COMMENT="One row per Lightbot activity instance.">
       <FIELDS>
@@ -10,6 +10,7 @@
         <FIELD NAME="introformat" TYPE="int" LENGTH="4" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
         <FIELD NAME="gradingmetric" TYPE="char" LENGTH="20" NOTNULL="true" DEFAULT="completion" SEQUENCE="false"/>
         <FIELD NAME="grademax" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="100" SEQUENCE="false"/>
+        <FIELD NAME="resetgeneration" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
         <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
         <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
       </FIELDS>
@@ -23,6 +24,7 @@
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
         <FIELD NAME="lightbotid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
         <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="generation" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
         <FIELD NAME="level" TYPE="int" LENGTH="4" NOTNULL="true" SEQUENCE="false"/>
         <FIELD NAME="medal" TYPE="int" LENGTH="2" NOTNULL="true" DEFAULT="1" SEQUENCE="false"/>
         <FIELD NAME="instructions" TYPE="int" LENGTH="4" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
@@ -37,6 +39,7 @@
       </KEYS>
       <INDEXES>
         <INDEX NAME="ix_lightbot_user" UNIQUE="false" FIELDS="lightbotid, userid"/>
+        <INDEX NAME="ix_lightbot_generation_user" UNIQUE="false" FIELDS="lightbotid, generation, userid"/>
       </INDEXES>
     </TABLE>
   </TABLES>

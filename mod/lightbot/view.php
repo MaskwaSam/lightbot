@@ -24,10 +24,20 @@ if ($reviewmode) {
     if ($reviewuserid <= 0 || $reviewlevel < 0 || $reviewlevel >= LIGHTBOT_TOTAL_LEVELS) {
         throw new moodle_exception('invalidreviewtarget', 'mod_lightbot');
     }
-    $reviewuser = $DB->get_record('user', ['id' => $reviewuserid], 'id, firstname, lastname, firstnamephonetic, lastnamephonetic, middlename, alternatename, email', MUST_EXIST);
+    $reviewuser = $DB->get_record(
+        'user',
+        ['id' => $reviewuserid],
+        'id, firstname, lastname, firstnamephonetic, lastnamephonetic, middlename, alternatename, email, deleted, suspended'
+    );
+    if (!\mod_lightbot\local\report_repository::is_reviewable_user($context, $reviewuser)) {
+        // Match the report's active-enrolment/capability boundary and use one
+        // error for missing or unauthorized IDs to avoid global-user probing.
+        throw new moodle_exception('invalidreviewtarget', 'mod_lightbot');
+    }
     $reviewrow = $DB->get_record('lightbot_progress', [
         'lightbotid' => $lightbot->id,
         'userid' => $reviewuserid,
+        'generation' => (int)($lightbot->resetgeneration ?? 0),
         'level' => $reviewlevel,
     ], 'id, userid, level, medal, instructions, programjson, timecompleted');
     if ($reviewrow && !empty($reviewrow->programjson)) {
@@ -54,6 +64,7 @@ $PAGE->set_activity_record($lightbot);
 $rows = $DB->get_records('lightbot_progress', [
     'lightbotid' => $lightbot->id,
     'userid' => $USER->id,
+    'generation' => (int)($lightbot->resetgeneration ?? 0),
 ], '', 'level, medal');
 $medalmap = new stdClass();
 $completioncount = 0;
@@ -100,8 +111,11 @@ echo html_writer::start_div('lightbot-wrapper', ['style' => 'display:flex;gap:1r
 echo html_writer::start_div('lightbot-sidebar', [
     'style' => 'flex:0 0 240px;padding:1rem;border:1px solid var(--border-color,#ddd);border-radius:.5rem;',
 ]);
-echo html_writer::tag('h4', s(get_string('pluginname', 'mod_lightbot')) . ' — '
-    . s(get_string($prefview === 'mastery' ? 'progress_mastery' : 'progress_completion', 'mod_lightbot')));
+$progressheading = html_writer::span(
+    s(get_string($prefview === 'mastery' ? 'progress_mastery' : 'progress_completion', 'mod_lightbot')),
+    'lightbot-progress-heading'
+);
+echo html_writer::tag('h4', s(get_string('pluginname', 'mod_lightbot')) . ' — ' . $progressheading);
 echo html_writer::div('', 'lightbot-progress-display', [
     'data-completion' => $completioncount,
     'data-mastery' => $masterycount,
@@ -123,14 +137,28 @@ if ($canviewreport) {
 }
 echo html_writer::end_div();
 
-// Game iframe. URL hash carries a namespace so the editor's saved-program keys
-// are scoped per (cmid, user) — prevents code leakage on shared browsers.
+// Game iframe. Opaque, Moodle-session-scoped tokens partition sessionStorage
+// without exposing predictable user/activity identifiers to the game. A new
+// login receives a different owner token, which makes the game clear drafts
+// left by the previous owner in the same browser tab.
+if (empty($SESSION->mod_lightbot_storage_seed)) {
+    $SESSION->mod_lightbot_storage_seed = random_string(64);
+}
+$storageseed = $SESSION->mod_lightbot_storage_seed;
+$storageowner = hash_hmac('sha256', 'owner:' . (int)$USER->id, $storageseed);
+if ($reviewmode) {
+    $scopematerial = 'review:' . (int)$cm->id . ':' . (int)$reviewuserid . ':' . (int)$reviewlevel;
+} else {
+    $scopematerial = 'play:' . (int)$cm->id;
+}
+$storagescope = hash_hmac('sha256', $scopematerial, $storageseed);
+
 $gameurl = new moodle_url('/mod/lightbot/game/index.html');
 if ($reviewmode) {
     $iframesrc = $gameurl->out(false) . '#/level/' . (int)$reviewlevel
-        . '&ns=review-' . (int)$cm->id . '-' . (int)$reviewuserid . '-' . (int)$reviewlevel;
+        . '&owner=' . $storageowner . '&scope=' . $storagescope;
 } else {
-    $iframesrc = $gameurl->out(false) . '#ns=' . (int)$cm->id . '-' . (int)$USER->id;
+    $iframesrc = $gameurl->out(false) . '#owner=' . $storageowner . '&scope=' . $storagescope;
 }
 echo html_writer::start_div('lightbot-game', ['style' => 'flex:1 1 720px;min-width:600px;']);
 echo html_writer::start_div('lightbot-game-frame', [
@@ -171,6 +199,7 @@ echo html_writer::tag('style',
 // Bootstrap data for the AMD bridge.
 $initdata = [
     'cmid' => (int)$cm->id,
+    'storageOwner' => $storageowner,
     'medals' => $medalmap,
     'completion' => $completioncount,
     'mastery' => $masterycount,

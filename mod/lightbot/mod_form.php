@@ -28,10 +28,21 @@ class mod_lightbot_mod_form extends moodleform_mod {
         $mform->addElement('text', 'grademax', get_string('grademax', 'grades'), ['size' => 5]);
         $mform->setType('grademax', PARAM_INT);
         $mform->setDefault('grademax', 100);
+        $mform->addRule('grademax', null, 'required', null, 'client');
+        $mform->addRule('grademax', null, 'numeric', null, 'client');
         $mform->hideIf('grademax', 'gradingmetric', 'eq', 'notgraded');
         $mform->disabledIf('grademax', 'gradingmetric', 'eq', 'notgraded');
 
         $this->standard_coursemodule_elements();
         $this->add_action_buttons();
+    }
+
+    public function validation($data, $files) {
+        $errors = parent::validation($data, $files);
+        if (($data['gradingmetric'] ?? 'completion') !== 'notgraded'
+                && (!isset($data['grademax']) || (int)$data['grademax'] <= 0)) {
+            $errors['grademax'] = get_string('invalidgrademax', 'mod_lightbot');
+        }
+        return $errors;
     }
 }

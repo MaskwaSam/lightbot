@@ -4,6 +4,8 @@ require_once(__DIR__ . '/lib.php');
 
 $id = required_param('id', PARAM_INT); // Course module ID.
 $activeonly = optional_param('activeonly', 0, PARAM_BOOL);
+$page = max(0, optional_param('page', 0, PARAM_INT));
+$perpage = 50;
 
 $cm = get_coursemodule_from_id('lightbot', $id, 0, false, MUST_EXIST);
 $course = $DB->get_record('course', ['id' => $cm->course], '*', MUST_EXIST);
@@ -17,22 +19,38 @@ $pageparams = ['id' => $cm->id];
 if ($activeonly) {
     $pageparams['activeonly'] = 1;
 }
+if ($page > 0) {
+    $pageparams['page'] = $page;
+}
 $PAGE->set_url('/mod/lightbot/report.php', $pageparams);
 $PAGE->set_title(format_string($lightbot->name) . ' — ' . get_string('report_title', 'mod_lightbot'));
 $PAGE->set_heading(format_string($course->fullname));
 $PAGE->set_context($context);
 
-$users = get_enrolled_users($context, 'mod/lightbot:submit', 0, 'u.id, u.firstname, u.lastname, u.email', 'u.lastname, u.firstname');
+$userpage = \mod_lightbot\local\report_repository::get_user_page(
+    $context,
+    $lightbot,
+    (bool)$activeonly,
+    $page,
+    $perpage
+);
+$totalusers = $userpage['total'];
+$page = $userpage['page'];
+$users = $userpage['users'];
 
-// Only include progress rows for users who are currently enrolled and counted
-// in $users — otherwise the class-summary numerator and denominator drift apart
-// when someone is unenrolled or loses the submit capability after playing.
+// Fetch only the 50 visible users' compact progress rows. Saved program JSON
+// is loaded exclusively by the authorized review page, never by this grid.
 if ($users) {
-    list($insql, $inparams) = $DB->get_in_or_equal(array_keys($users), SQL_PARAMS_NAMED, 'u');
+    list($insql, $inparams) = $DB->get_in_or_equal(array_keys($users), SQL_PARAMS_NAMED, 'pageuser');
     $inparams['lightbotid'] = $lightbot->id;
-    $rows = $DB->get_records_select('lightbot_progress',
-        "lightbotid = :lightbotid AND userid {$insql}", $inparams,
-        '', 'id, userid, level, medal, instructions, programjson, timecompleted');
+    $inparams['generation'] = (int)($lightbot->resetgeneration ?? 0);
+    $rows = $DB->get_records_select(
+        'lightbot_progress',
+        "lightbotid = :lightbotid AND generation = :generation AND userid {$insql}",
+        $inparams,
+        '',
+        'id, userid, level, medal, instructions, timecompleted'
+    );
 } else {
     $rows = [];
 }
@@ -47,21 +65,9 @@ foreach ($rows as $r) {
     }
 }
 
-if ($activeonly) {
-    foreach ($users as $userid => $user) {
-        if (empty($progress[$userid])) {
-            unset($users[$userid]);
-        }
-    }
-}
-
-$visibleuserids = array_fill_keys(array_keys($users), true);
-$visiblerows = [];
-foreach ($rows as $r) {
-    if (isset($visibleuserids[$r->userid])) {
-        $visiblerows[] = $r;
-    }
-}
+// Aggregate the class summary in SQL across the full filtered enrolment set,
+// independently of the current grid page.
+$summary = \mod_lightbot\local\report_repository::get_summary($context, $lightbot);
 
 $medalclass = [
     LIGHTBOT_MEDAL_NONE => ['C', '#bae6fd', get_string('medal_completed_no_medal', 'mod_lightbot'), '#075985'],
@@ -85,28 +91,10 @@ echo html_writer::div(
     ['style' => 'margin:0 0 1rem;']
 );
 
-if (!$users) {
+if ($totalusers === 0) {
     echo $OUTPUT->notification(get_string($activeonly ? 'report_no_active_progress' : 'report_no_progress', 'mod_lightbot'), 'info');
     echo $OUTPUT->footer();
     exit;
-}
-
-// Class summary: count of each medal per level.
-$summary = array_fill(0, LIGHTBOT_TOTAL_LEVELS, [
-    LIGHTBOT_MEDAL_NONE => 0,
-    LIGHTBOT_MEDAL_BRONZE => 0,
-    LIGHTBOT_MEDAL_SILVER => 0,
-    LIGHTBOT_MEDAL_GOLD => 0,
-]);
-foreach ($visiblerows as $r) {
-    $m = (int)$r->medal;
-    if (!isset($summary[$r->level])) {
-        continue;
-    }
-    $summary[$r->level][LIGHTBOT_MEDAL_NONE]++;
-    if ($m >= LIGHTBOT_MEDAL_BRONZE) $summary[$r->level][LIGHTBOT_MEDAL_BRONZE]++;
-    if ($m >= LIGHTBOT_MEDAL_SILVER) $summary[$r->level][LIGHTBOT_MEDAL_SILVER]++;
-    if ($m >= LIGHTBOT_MEDAL_GOLD)   $summary[$r->level][LIGHTBOT_MEDAL_GOLD]++;
 }
 
 echo html_writer::start_tag('h4');
@@ -119,7 +107,7 @@ for ($i = 0; $i < LIGHTBOT_TOTAL_LEVELS; $i++) {
     $summaryhead[] = $i;
 }
 $summarytable->head = $summaryhead;
-$nusers = count($users);
+$nusers = $totalusers;
 foreach ([LIGHTBOT_MEDAL_NONE => 'report_completed', LIGHTBOT_MEDAL_BRONZE => 'medal_bronze', LIGHTBOT_MEDAL_SILVER => 'medal_silver', LIGHTBOT_MEDAL_GOLD => 'medal_gold'] as $m => $skey) {
     $row = [get_string($skey, 'mod_lightbot') . ($m === LIGHTBOT_MEDAL_NONE ? '' : '+')];
     for ($i = 0; $i < LIGHTBOT_TOTAL_LEVELS; $i++) {
@@ -130,6 +118,8 @@ foreach ([LIGHTBOT_MEDAL_NONE => 'report_completed', LIGHTBOT_MEDAL_BRONZE => 'm
     $summarytable->data[] = $row;
 }
 echo html_writer::table($summarytable);
+
+echo $OUTPUT->paging_bar($totalusers, $page, $perpage, $PAGE->url);
 
 // Per-student grid.
 $gridtable = new html_table();
@@ -165,12 +155,14 @@ foreach ($users as $u) {
                 'reviewuserid' => $u->id,
                 'reviewlevel' => $i,
             ]);
+            $reviewlabel = get_string('review_solution_link', 'mod_lightbot', (object)[
+                'student' => fullname($u),
+                'level' => $i,
+                'instructions' => (int)$userprog[$i]->instructions,
+            ]);
             $cell = html_writer::link($reviewurl, $badge . $count, [
-                'title' => get_string('review_solution_link', 'mod_lightbot', (object)[
-                    'student' => fullname($u),
-                    'level' => $i,
-                    'instructions' => (int)$userprog[$i]->instructions,
-                ]),
+                'title' => $reviewlabel,
+                'aria-label' => $reviewlabel,
                 'style' => 'display:inline-block;text-align:center;text-decoration:none;',
             ]);
             $compcount++;
@@ -186,5 +178,6 @@ foreach ($users as $u) {
     $gridtable->data[] = $row;
 }
 echo html_writer::table($gridtable);
+echo $OUTPUT->paging_bar($totalusers, $page, $perpage, $PAGE->url);
 
 echo $OUTPUT->footer();

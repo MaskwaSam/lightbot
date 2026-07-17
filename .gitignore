@@ -3,3 +3,11 @@ node_modules/
 
 # Stray root install artifact from an early misplaced `npm install`.
 /package-lock.json
+
+# Obsolete standalone bundle. The supported release artifact is rebuilt from
+# mod/lightbot and stored as MoodleForFedora/plugins/mod_lightbot.zip.
+/lightbot.zip
+
+# Reproducible working checkout; the pinned base + tracked Moodle patch are the
+# repository authority (see lightbot-source.json).
+/Lightbot/

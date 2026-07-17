@@ -14,13 +14,13 @@ class backup_lightbot_activity_structure_step extends backup_activity_structure_
         $userinfo = $this->get_setting_value('userinfo');
 
         $lightbot = new backup_nested_element('lightbot', ['id'], [
-            'name', 'intro', 'introformat', 'gradingmetric', 'grademax',
+            'name', 'intro', 'introformat', 'gradingmetric', 'grademax', 'resetgeneration',
             'timecreated', 'timemodified',
         ]);
 
         $progresses = new backup_nested_element('progresses');
         $progress = new backup_nested_element('progress', ['id'], [
-            'userid', 'level', 'medal', 'instructions', 'programjson',
+            'userid', 'generation', 'level', 'medal', 'instructions', 'programjson',
             'timecompleted',
         ]);
 
@@ -30,7 +30,16 @@ class backup_lightbot_activity_structure_step extends backup_activity_structure_
         $lightbot->set_source_table('lightbot', ['id' => backup::VAR_ACTIVITYID]);
 
         if ($userinfo) {
-            $progress->set_source_table('lightbot_progress', ['lightbotid' => backup::VAR_PARENTID]);
+            // A reset fence takes effect immediately even if its old-row sweep
+            // is still pending. Never resurrect fenced progress in a backup.
+            $progress->set_source_sql(
+                'SELECT lp.*
+                   FROM {lightbot_progress} lp
+                   JOIN {lightbot} l ON l.id = lp.lightbotid
+                  WHERE lp.lightbotid = :lightbotid
+                    AND lp.generation = l.resetgeneration',
+                ['lightbotid' => backup::VAR_PARENTID]
+            );
         }
 
         $progress->annotate_ids('user', 'userid');

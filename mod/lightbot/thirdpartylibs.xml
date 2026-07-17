@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<libraries>
+  <library>
+    <location>game</location>
+    <name>Lightbot</name>
+    <description>Educational programming game bundled and customised for the Moodle activity.</description>
+    <version>1.3.5</version>
+    <license>MIT</license>
+    <repository>https://github.com/haan/Lightbot</repository>
+    <copyrights>
+      <copyright>2022 Laurent Haan</copyright>
+    </copyrights>
+    <customised/>
+  </library>
+  <library>
+    <location>game/index.html</location>
+    <name>i18next</name>
+    <description>Internationalisation runtime inlined into the game bundle.</description>
+    <version>25.10.10</version>
+    <license>MIT</license>
+    <repository>https://github.com/i18next/i18next</repository>
+    <copyrights>
+      <copyright>2025 i18next</copyright>
+    </copyrights>
+  </library>
+  <library>
+    <location>game/index.html</location>
+    <name>SortableJS</name>
+    <description>Drag-and-drop runtime inlined into the game bundle.</description>
+    <version>1.15.7</version>
+    <license>MIT</license>
+    <repository>https://github.com/SortableJS/Sortable</repository>
+    <copyrights>
+      <copyright>2019 All contributors to Sortable</copyright>
+    </copyrights>
+  </library>
+  <library>
+    <location>game/index.html</location>
+    <name>theme-change</name>
+    <description>Theme switching runtime inlined into the game bundle.</description>
+    <version>2.5.0</version>
+    <license>MIT</license>
+    <repository>https://github.com/saadeghi/theme-change</repository>
+    <copyrights>
+      <copyright>2022 Pouya Saadeghi</copyright>
+    </copyrights>
+  </library>
+  <library>
+    <location>game/index.html</location>
+    <name>Tailwind CSS</name>
+    <description>Generated utility and base CSS embedded in the game bundle.</description>
+    <version>4.2.2</version>
+    <license>MIT</license>
+    <repository>https://github.com/tailwindlabs/tailwindcss</repository>
+    <copyrights>
+      <copyright>Tailwind Labs, Inc.</copyright>
+    </copyrights>
+  </library>
+  <library>
+    <location>game/index.html</location>
+    <name>daisyUI</name>
+    <description>Generated component and theme CSS embedded in the game bundle.</description>
+    <version>5.5.19</version>
+    <license>MIT</license>
+    <repository>https://github.com/saadeghi/daisyui</repository>
+    <copyrights>
+      <copyright>2020 Pouya Saadeghi</copyright>
+    </copyrights>
+  </library>
+  <library>
+    <location>game/index.html</location>
+    <name>Vite modulepreload polyfill</name>
+    <description>Vite-generated browser runtime embedded in the single-file build.</description>
+    <version>7.3.2</version>
+    <license>MIT</license>
+    <repository>https://github.com/vitejs/vite</repository>
+    <copyrights>
+      <copyright>2019-present, VoidZero Inc. and Vite contributors</copyright>
+    </copyrights>
+  </library>
+  <library>
+    <location>game/index.html</location>
+    <name>Heroicons</name>
+    <description>Inline SVG interface icons; the exact upstream source version was not recorded.</description>
+    <license>MIT</license>
+    <repository>https://github.com/tailwindlabs/heroicons</repository>
+    <copyrights>
+      <copyright>Tailwind Labs, Inc.</copyright>
+    </copyrights>
+  </library>
+  <library>
+    <location>game/index.html</location>
+    <name>Material Icons</name>
+    <description>Inline SVG interface icons; the exact upstream source version was not recorded.</description>
+    <license>Apache</license>
+    <licenseversion>2.0</licenseversion>
+    <repository>https://github.com/google/material-design-icons</repository>
+  </library>
+</libraries>

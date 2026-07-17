@@ -1,0 +1,28 @@
+Lightbot game and third-party notices
+=====================================
+
+This Moodle activity distributes a customised single-file build of Lightbot
+1.3.5. The upstream Lightbot license is in LICENSE.
+
+Upstream Lightbot credits:
+
+- Development: Laurent Haan
+- Interface: Zenobia Homan
+- Robot artwork: surt
+- Music: hektikmusic
+- Original Lightbot concept: https://lightbot.com/
+
+The build also contains the following third-party components. Exact license
+texts are distributed in the licenses directory.
+
+- i18next 25.10.10 (MIT)
+- SortableJS 1.15.7 (MIT)
+- theme-change 2.5.0 (MIT)
+- Tailwind CSS 4.2.2 (MIT)
+- daisyUI 5.5.19 (MIT)
+- Vite 7.3.2 modulepreload polyfill (MIT)
+- Heroicons inline SVG paths, exact version not recorded (MIT)
+- Material Icons inline SVG paths, exact version not recorded (Apache-2.0)
+
+Repository locations and the distributed-code mapping are recorded in the
+plugin-level thirdpartylibs.xml file.

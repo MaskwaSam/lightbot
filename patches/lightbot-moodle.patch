@@ -1,0 +1,1140 @@
+diff --git a/index.html b/index.html
+index fef7a2cbb6ce08d4612ae50417bae96f7194fa4c..12325b386e6ed080d177ed5398106ec1230930ad 100644
+--- a/index.html
++++ b/index.html
+@@ -19,23 +19,15 @@
+   <!-- lightbot:entry:end -->
+ </head>
+ 
+-<body class="min-h-screen bg-base-200 text-base-content flex items-center justify-center">
++<body class="min-h-screen bg-base-200 text-base-content flex items-center justify-center overflow-hidden">
+   <div id="audioContainer">
+     <audio id="audioPlayer" preload="auto"></audio>
+   </div>
+ 
+   <div id="lightbot" class="relative w-[980px] h-[740px]">
+ 
+-    <div id="credits" class="absolute top-0 inset-x-0 h-5 text-center text-xs opacity-70">
+-      Developed by <a href="http://www.haan.lu" target="_blank">Laurent Haan</a>. Interface by <a
+-        href="http://www.zententia.net">Zenobia Homan</a>. Robot by <a
+-        href="http://www.pixeljoint.com/forum/member_profile.asp?PF=2146">surt</a>. Music by <a
+-        href="http://hektikmusic.newgrounds.com/" target="_blank">hektikmusic</a>. Original concept: <a
+-        href="http://lightbot.com/" target="_blank">lightbot.com</a>.
+-    </div>
+-
+     <div id="welcomeScreen"
+-      class="lb-screen absolute top-5 inset-x-0 bottom-4 rounded-box bg-base-100 shadow overflow-hidden bg-no-repeat bg-left-top bg-cover"
++      class="lb-screen absolute top-0 inset-x-0 bottom-0 rounded-box bg-base-100 shadow overflow-hidden bg-no-repeat bg-left-top bg-cover"
+       style="background-image: url('img/welcome_screen_bg.png');">
+       <div class="absolute bottom-4 left-4 flex flex-wrap gap-2">
+         <button class="helpButton btn btn-sm gap-2">
+@@ -115,7 +107,7 @@
+     </div>
+ 
+     <div id="achievementsScreen"
+-      class="lb-screen hidden absolute top-5 inset-x-0 bottom-4 rounded-box bg-base-100 shadow p-6 flex flex-col gap-4">
++      class="lb-screen hidden absolute top-0 inset-x-0 bottom-0 rounded-box bg-base-100 shadow p-6 flex flex-col gap-4">
+       <h1 class="text-3xl font-black uppercase" data-i18n="achievementsScreen.title"></h1>
+       <ul id="achievementsList" class="list bg-base-200 rounded-box shadow overflow-auto"></ul>
+       <div class="mt-auto">
+@@ -128,7 +120,7 @@
+       </div>
+     </div>
+ 
+-    <div id="helpScreen" class="lb-screen hidden absolute top-5 inset-x-0 bottom-4 rounded-box bg-base-100 shadow p-6">
++    <div id="helpScreen" class="lb-screen hidden absolute top-0 inset-x-0 bottom-0 rounded-box bg-base-100 shadow p-6">
+       <div class="grid grid-cols-[1fr_12px_400px] gap-6 h-full">
+         <div id="helpScreenAccordion" class="space-y-2 overflow-auto pr-2 text-sm">
+           <div class="collapse collapse-arrow bg-base-200 rounded-box" data-video="0">
+@@ -223,7 +215,7 @@
+     </div>
+ 
+     <div id="levelSelectScreen"
+-      class="lb-screen hidden absolute top-5 inset-x-0 bottom-4 rounded-box bg-base-100 shadow p-6 flex flex-col gap-4">
++      class="lb-screen hidden absolute top-0 inset-x-0 bottom-0 rounded-box bg-base-100 shadow p-6 flex flex-col gap-4">
+       <h1 class="text-3xl font-black uppercase" data-i18n="levelSelectScreen.title"></h1>
+       <div id="levelList" class="flex flex-wrap gap-3 justify-start overflow-auto p-2"></div>
+       <div class="mt-auto">
+@@ -236,7 +228,15 @@
+       </div>
+     </div>
+ 
+-    <div id="gameScreen" class="lb-screen hidden absolute top-5 inset-x-0 bottom-4 rounded-box bg-base-100 shadow p-2">
++    <div id="gameScreen" class="lb-screen hidden absolute top-0 inset-x-0 bottom-0 rounded-box bg-base-100 shadow p-2">
++      <button id="clearButton" class="absolute btn btn-sm btn-square" style="top:0.5rem;left:0.5rem;z-index:10;"
++        data-i18n-title="gameScreen.clear" title="Clear">
++        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" class="size-4">
++          <path fill-rule="evenodd"
++            d="M5 3.25V4H2.75a.75.75 0 0 0 0 1.5h.3l.815 8.15A1.5 1.5 0 0 0 5.357 15h5.285a1.5 1.5 0 0 0 1.493-1.35l.815-8.15h.3a.75.75 0 0 0 0-1.5H11v-.75A2.25 2.25 0 0 0 8.75 1h-1.5A2.25 2.25 0 0 0 5 3.25Zm2.25-.75a.75.75 0 0 0-.75.75V4h3v-.75a.75.75 0 0 0-.75-.75h-1.5ZM6.05 6a.75.75 0 0 1 .787.713l.275 5.5a.75.75 0 0 1-1.498.075l-.275-5.5A.75.75 0 0 1 6.05 6Zm3.9 0a.75.75 0 0 1 .712.787l-.275 5.5a.75.75 0 0 1-1.498-.075l.275-5.5a.75.75 0 0 1 .786-.711Z"
++            clip-rule="evenodd" />
++        </svg>
++      </button>
+       <div class="grid grid-cols-[690px_1fr] gap-2 h-full">
+         <div class="relative">
+           <div id="canvasContainer" class="bg-base-200 rounded-box overflow-hidden">
+@@ -264,13 +264,6 @@
+                   d="M10.047 3.062a.75.75 0 0 1 .453.688v12.5a.75.75 0 0 1-1.264.546L5.203 13H2.667a.75.75 0 0 1-.7-.48A6.985 6.985 0 0 1 1.5 10c0-.887.165-1.737.468-2.52a.75.75 0 0 1 .7-.48h2.535l4.033-3.796a.75.75 0 0 1 .811-.142ZM13.78 7.22a.75.75 0 1 0-1.06 1.06L14.44 10l-1.72 1.72a.75.75 0 0 0 1.06 1.06l1.72-1.72 1.72 1.72a.75.75 0 1 0 1.06-1.06L16.56 10l1.72-1.72a.75.75 0 0 0-1.06-1.06L15.5 8.94l-1.72-1.72Z" />
+               </svg>
+             </button>
+-            <button id="clearButton" class="btn btn-sm btn-square" data-i18n-title="gameScreen.clear" title="Clear">
+-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" class="size-4">
+-                <path fill-rule="evenodd"
+-                  d="M5 3.25V4H2.75a.75.75 0 0 0 0 1.5h.3l.815 8.15A1.5 1.5 0 0 0 5.357 15h5.285a1.5 1.5 0 0 0 1.493-1.35l.815-8.15h.3a.75.75 0 0 0 0-1.5H11v-.75A2.25 2.25 0 0 0 8.75 1h-1.5A2.25 2.25 0 0 0 5 3.25Zm2.25-.75a.75.75 0 0 0-.75.75V4h3v-.75a.75.75 0 0 0-.75-.75h-1.5ZM6.05 6a.75.75 0 0 1 .787.713l.275 5.5a.75.75 0 0 1-1.498.075l-.275-5.5A.75.75 0 0 1 6.05 6Zm3.9 0a.75.75 0 0 1 .712.787l-.275 5.5a.75.75 0 0 1-1.498-.075l.275-5.5a.75.75 0 0 1 .786-.711Z"
+-                  clip-rule="evenodd" />
+-              </svg>
+-            </button>
+             <button id="runButton" class="btn btn-sm btn-primary btn-square" data-i18n-title="gameScreen.run"
+               title="Run">
+               <svg class="lb-run-icon size-4 fill-current" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+@@ -295,83 +288,71 @@
+               <div class="overflow-auto max-h-[220px]">
+                 <ul class="space-y-0">
+                   <li class="lb-instruction">
+-                    <p class="walk lb-instruction-row">
+-                      <span class="lb-instruction-label" data-i18n="instructions.walk"></span>
+-                      <button type="button" class="lb-instruction-delete btn btn-ghost btn-xs btn-square"
+-                        title="Remove">
+-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="size-4 fill-current">
+-                          <path
+-                            d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z" />
+-                        </svg>
++                    <div class="walk lb-instruction-row">
++                      <button type="button" class="lb-instruction-add flex-1 text-left" data-instruction="walk">
++                        <span class="lb-instruction-label" data-i18n="instructions.walk"></span>
+                       </button>
+-                    </p>
++                      <button type="button" class="lb-instruction-delete btn btn-ghost btn-xs btn-square">
++                        <span aria-hidden="true">×</span>
++                      </button>
++                    </div>
+                   </li>
+                   <li class="lb-instruction">
+-                    <p class="turnRight lb-instruction-row">
+-                      <span class="lb-instruction-label" data-i18n="instructions.turnRight"></span>
+-                      <button type="button" class="lb-instruction-delete btn btn-ghost btn-xs btn-square"
+-                        title="Remove">
+-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="size-4 fill-current">
+-                          <path
+-                            d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z" />
+-                        </svg>
++                    <div class="turnRight lb-instruction-row">
++                      <button type="button" class="lb-instruction-add flex-1 text-left" data-instruction="turnRight">
++                        <span class="lb-instruction-label" data-i18n="instructions.turnRight"></span>
+                       </button>
+-                    </p>
++                      <button type="button" class="lb-instruction-delete btn btn-ghost btn-xs btn-square">
++                        <span aria-hidden="true">×</span>
++                      </button>
++                    </div>
+                   </li>
+                   <li class="lb-instruction">
+-                    <p class="turnLeft lb-instruction-row">
+-                      <span class="lb-instruction-label" data-i18n="instructions.turnLeft"></span>
+-                      <button type="button" class="lb-instruction-delete btn btn-ghost btn-xs btn-square"
+-                        title="Remove">
+-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="size-4 fill-current">
+-                          <path
+-                            d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z" />
+-                        </svg>
++                    <div class="turnLeft lb-instruction-row">
++                      <button type="button" class="lb-instruction-add flex-1 text-left" data-instruction="turnLeft">
++                        <span class="lb-instruction-label" data-i18n="instructions.turnLeft"></span>
+                       </button>
+-                    </p>
++                      <button type="button" class="lb-instruction-delete btn btn-ghost btn-xs btn-square">
++                        <span aria-hidden="true">×</span>
++                      </button>
++                    </div>
+                   </li>
+                   <li class="lb-instruction">
+-                    <p class="jump lb-instruction-row">
+-                      <span class="lb-instruction-label" data-i18n="instructions.jump"></span>
+-                      <button type="button" class="lb-instruction-delete btn btn-ghost btn-xs btn-square"
+-                        title="Remove">
+-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="size-4 fill-current">
+-                          <path
+-                            d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z" />
+-                        </svg>
++                    <div class="jump lb-instruction-row">
++                      <button type="button" class="lb-instruction-add flex-1 text-left" data-instruction="jump">
++                        <span class="lb-instruction-label" data-i18n="instructions.jump"></span>
+                       </button>
+-                    </p>
++                      <button type="button" class="lb-instruction-delete btn btn-ghost btn-xs btn-square">
++                        <span aria-hidden="true">×</span>
++                      </button>
++                    </div>
+                   </li>
+                   <li class="lb-instruction">
+-                    <p class="light lb-instruction-row">
+-                      <span class="lb-instruction-label" data-i18n="instructions.light"></span>
+-                      <button type="button" class="lb-instruction-delete btn btn-ghost btn-xs btn-square"
+-                        title="Remove">
+-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="size-4 fill-current">
+-                          <path
+-                            d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z" />
+-                        </svg>
++                    <div class="light lb-instruction-row">
++                      <button type="button" class="lb-instruction-add flex-1 text-left" data-instruction="light">
++                        <span class="lb-instruction-label" data-i18n="instructions.light"></span>
+                       </button>
+-                    </p>
++                      <button type="button" class="lb-instruction-delete btn btn-ghost btn-xs btn-square">
++                        <span aria-hidden="true">×</span>
++                      </button>
++                    </div>
+                   </li>
+                   <li class="lb-instruction">
+-                    <p class="repeat lb-instruction-row">
++                    <div class="repeat lb-instruction-row">
+                       <span class="lb-repeat-left flex items-center gap-2">
+-                        <span class="lb-instruction-label" data-i18n="instructions.repeat.label"></span>
++                        <button type="button" class="lb-instruction-add text-left" data-instruction="repeat">
++                          <span class="lb-instruction-label" data-i18n="instructions.repeat.label"></span>
++                        </button>
+                         <span class="lb-repeat-count flex items-center gap-2">
+                           <input type="number" min="1" max="99" step="1" value="2"
+                             class="input input-bordered input-xs w-16" />
+                           <span class="text-xs opacity-70" data-i18n="instructions.repeat.times"></span>
+                         </span>
+                       </span>
+-                      <button type="button" class="lb-instruction-delete btn btn-ghost btn-xs btn-square"
+-                        title="Remove">
+-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="size-4 fill-current">
+-                          <path
+-                            d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z" />
+-                        </svg>
++                      <button type="button" class="lb-instruction-delete btn btn-ghost btn-xs btn-square">
++                        <span aria-hidden="true">×</span>
+                       </button>
+-                    </p>
++                    </div>
+                     <div class="lb-repeat-body droppable">
+                       <div class="lb-repeat-body-inner">
+                         <ul class="space-y-2"></ul>
+@@ -385,6 +366,7 @@
+           <div id="programContainer" class="card bg-base-200 shadow flex-1 min-h-0">
+             <div class="card-body p-3 min-h-0">
+               <h2 class="card-title text-base"><span data-i18n="program.title"></span></h2>
++              <div id="saveStatus" class="sr-only" role="status" aria-live="polite"></div>
+               <div class="droppable flex-1 overflow-x-hidden overflow-y-auto min-h-0">
+                 <ul class="space-y-0 min-h-[360px]"></ul>
+               </div>
+@@ -394,10 +376,6 @@
+       </div>
+     </div>
+ 
+-    <div id="credits2" class="absolute bottom-0 inset-x-0 h-4 text-center text-xs opacity-70">
+-      <div style="float:left;"></div>
+-      <div style="float:right;"></div>
+-    </div>
+   </div>
+ 
+   <dialog id="levelCompleteDialog" class="modal">
+diff --git a/src/lightbot/app.js b/src/lightbot/app.js
+index 8fc302fbfd203e189dbbd20e1ff08af335714d8c..321c79663245ad933c29f070aa1acbfa29d423e5 100644
+--- a/src/lightbot/app.js
++++ b/src/lightbot/app.js
+@@ -23,7 +23,7 @@ import { createEditor } from "./lightbot.view.canvas.ui.editor.js";
+ import { createDialogs } from "./lightbot.view.canvas.ui.dialogs.js";
+ import { createMedia } from "./lightbot.view.canvas.ui.media.js";
+ 
+-export function createApp() {
++export function createApp(storage) {
+   var app = createAppShell();
+ 
+   app.directions = createDirections();
+@@ -46,9 +46,15 @@ export function createApp() {
+   map.state = createMapState({ map: map, LightBox: app.LightBox });
+   app.map = map;
+ 
+-  // Progress/meta systems (stored in localStorage).
+-  app.medals = createMedals({ bot: app.bot, map: app.map });
+-  app.achievements = createAchievements({ bot: app.bot, map: app.map, medals: app.medals });
++  // Progress/meta systems share the host-scoped runtime store. The Moodle
++  // build never lets gameplay state fall back to origin-wide localStorage.
++  app.medals = createMedals({ bot: app.bot, map: app.map, storage: storage });
++  app.achievements = createAchievements({
++    bot: app.bot,
++    map: app.map,
++    medals: app.medals,
++    storage: storage,
++  });
+ 
+   // Rendering: projection + canvas drawing extensions + bot animation tables.
+   app.Projection = Projection;
+@@ -67,7 +73,7 @@ export function createApp() {
+   // UI: dialogs/media/editor are plain objects; createUi() wires them together and exposes screen functions.
+   var dialogs = createDialogs();
+   var media = createMedia();
+-  var editor = createEditor({ map: app.map, instructions: botInstructions });
++  var editor = createEditor({ map: app.map, instructions: botInstructions, storage: storage });
+ 
+   app.ui = createUi({
+     bot: app.bot,
+@@ -77,6 +83,7 @@ export function createApp() {
+     media: media,
+     editor: editor,
+     dialogs: dialogs,
++    storage: storage,
+     speed: {
+       get: function () { return app.speedMultiplier; },
+       set: function (v) { app.speedMultiplier = v; },
+diff --git a/src/lightbot/lightbot.view.canvas.game.js b/src/lightbot/lightbot.view.canvas.game.js
+index 1dce8992025c3e8c2d4acf44c436887688b28461..79a1a7246004f72b29ef4f0385158c8d9d8abbd4 100644
+--- a/src/lightbot/lightbot.view.canvas.game.js
++++ b/src/lightbot/lightbot.view.canvas.game.js
+@@ -38,6 +38,14 @@ export function canvasView(app, canvas) {
+       // stop the bot
+       lightBot.bot.clearExecutionQueue();
+ 
++      // capture level number before complete() nulls it
++      var completedLevel = lightBot.map.getLevelNumber();
++      var completedInstructions = lightBot.bot.getNumberOfInstructions();
++      var completedProgram = [];
++      if (lightBot.ui && lightBot.ui.editor && typeof lightBot.ui.editor.getProgramData === "function") {
++        completedProgram = lightBot.ui.editor.getProgramData();
++      }
++
+       // award medals
+       var medal = lightBot.medals.awardMedal();
+       lightBot.medals.display(medal); // show medal dialog
+@@ -49,6 +57,24 @@ export function canvasView(app, canvas) {
+       // set the map as complete
+       lightBot.map.complete();
+ 
++      // notify parent window (Moodle host) of level completion
++      if (window.parent !== window) {
++        try {
++          window.parent.postMessage({
++            source: 'lightbot',
++            event: 'levelComplete',
++            level: completedLevel,
++            medal: medal,
++            instructions: completedInstructions,
++            program: {
++              version: 1,
++              program: completedProgram
++            },
++            timestamp: Date.now()
++          }, window.location.origin);
++        } catch (e) { /* parent unavailable - ignore */ }
++      }
++
+       // return to map selection screen
+     }
+     lightBot.step();
+diff --git a/src/lightbot/lightbot.view.canvas.ui.editor.js b/src/lightbot/lightbot.view.canvas.ui.editor.js
+index c7afac7dc691e011895de8c9ab19da4f5aaf8157..7f12be2368b39f528bba1ab38d3a58dee87901ee 100644
+--- a/src/lightbot/lightbot.view.canvas.ui.editor.js
++++ b/src/lightbot/lightbot.view.canvas.ui.editor.js
+@@ -1,5 +1,7 @@
+-// Drag/drop editor for the program: uses SortableJS and persists per-level state to localStorage.
++// Accessible program editor: supports drag/drop and equivalent button controls,
++// then persists per-level state to the injected host-scoped storage adapter.
+ import Sortable from "sortablejs";
++import i18next from "i18next";
+ 
+ export function createEditor(params) {
+   if (!params) throw new Error("createEditor: missing params");
+@@ -28,7 +30,6 @@ export function createEditor(params) {
+   }
+ 
+   function getStorageKey() {
+-    // per-level storage key for the player's program.
+     return PROGRAM_STORAGE_PREFIX + map.getLevelNumber();
+   }
+ 
+@@ -56,14 +57,139 @@ export function createEditor(params) {
+     // clone from the palette so labels stay localized and markup stays consistent.
+     var list = document.querySelector("#instructionsContainer ul");
+     if (!list) return null;
+-    var p = list.querySelector("p." + type);
+-    if (!p || !p.closest) return null;
+-    return p.closest("li");
++    var row = list.querySelector(".lb-instruction-row." + type);
++    if (!row || !row.closest) return null;
++    return row.closest("li");
+   }
+ 
+   function cloneInstructionTemplate(type) {
+     var source = getInstructionTemplate(type);
+-    return source ? source.cloneNode(true) : null;
++    if (!source) return null;
++    var clone = source.cloneNode(true);
++    prepareProgramItem(clone);
++    return clone;
++  }
++
++  function createControlButton(action, symbol, translationKey) {
++    var button = document.createElement("button");
++    button.type = "button";
++    button.className = "lb-program-control btn btn-ghost btn-xs btn-square";
++    button.dataset.action = action;
++    button.setAttribute("data-i18n-title", translationKey);
++    button.setAttribute("data-i18n-aria-label", translationKey);
++    button.setAttribute("title", i18next.t(translationKey));
++    button.setAttribute("aria-label", i18next.t(translationKey));
++    var glyph = document.createElement("span");
++    glyph.setAttribute("aria-hidden", "true");
++    glyph.textContent = symbol;
++    button.appendChild(glyph);
++    return button;
++  }
++
++  function prepareProgramItem(li) {
++    if (!li || !li.querySelector) return li;
++    var row = li.querySelector(".lb-instruction-row");
++    if (!row) return li;
++
++    var addButton = row.querySelector(".lb-instruction-add");
++    if (addButton) {
++      var label = addButton.querySelector(".lb-instruction-label");
++      if (label) {
++        addButton.replaceWith(label);
++      } else {
++        addButton.remove();
++      }
++    }
++
++    if (!row.querySelector(".lb-program-controls")) {
++      var controls = document.createElement("span");
++      controls.className = "lb-program-controls flex items-center gap-1";
++      controls.appendChild(createControlButton("up", "↑", "program.moveUp"));
++      controls.appendChild(createControlButton("down", "↓", "program.moveDown"));
++      controls.appendChild(createControlButton("indent", "↳", "program.moveIntoRepeat"));
++      controls.appendChild(createControlButton("outdent", "↰", "program.moveOutOfRepeat"));
++
++      var deleteButton = row.querySelector(".lb-instruction-delete");
++      if (deleteButton) {
++        deleteButton.setAttribute("data-i18n-title", "program.remove");
++        deleteButton.setAttribute("data-i18n-aria-label", "program.remove");
++        deleteButton.setAttribute("title", i18next.t("program.remove"));
++        deleteButton.setAttribute("aria-label", i18next.t("program.remove"));
++        controls.appendChild(deleteButton);
++      }
++      row.appendChild(controls);
++    }
++
++    li.setAttribute("tabindex", "-1");
++    var instructionLabel = row.querySelector(".lb-instruction-label");
++    if (instructionLabel && instructionLabel.textContent.trim()) {
++      li.setAttribute("aria-label", instructionLabel.textContent.trim());
++    }
++    return li;
++  }
++
++  function focusProgramItem(li, preferredAction) {
++    if (!li || !li.isConnected) return false;
++    prepareProgramItem(li);
++    var preferred = preferredAction
++      ? li.querySelector(':scope > .lb-instruction-row [data-action="' + preferredAction + '"]:not(:disabled)')
++      : null;
++    var target = preferred
++      || li.querySelector(":scope > .lb-instruction-row button:not(:disabled)")
++      || li.querySelector(':scope > .lb-instruction-row input:not(:disabled)')
++      || li.querySelector(":scope > .lb-instruction-row [tabindex]:not([tabindex='-1'])");
++    (target || li).focus();
++    return document.activeElement === (target || li);
++  }
++
++  function getInstructionType(li) {
++    var row = li && li.querySelector ? li.querySelector(".lb-instruction-row") : null;
++    if (!row || !row.classList) return "";
++    var types = ["walk", "jump", "light", "turnLeft", "turnRight", "repeat"];
++    for (var i = 0; i < types.length; i++) {
++      if (row.classList.contains(types[i])) return types[i];
++    }
++    return "";
++  }
++
++  function focusAfterDelete(nextItem, previousItem, instructionType) {
++    if (focusProgramItem(nextItem)) return;
++    if (focusProgramItem(previousItem)) return;
++    var paletteButton = instructionType
++      ? document.querySelector('#instructionsContainer .lb-instruction-add[data-instruction="' + instructionType + '"]')
++      : null;
++    if (paletteButton && !paletteButton.disabled) {
++      paletteButton.focus();
++      return;
++    }
++    var list = getMainProgramList();
++    if (list) {
++      list.setAttribute("tabindex", "-1");
++      list.setAttribute("aria-label", i18next.t("program.title"));
++      list.focus();
++    }
++  }
++
++  function refreshProgramControls() {
++    var items = document.querySelectorAll("#programContainer li.lb-instruction");
++    forEachNode(items, function (li) {
++      prepareProgramItem(li);
++      var list = li.parentElement;
++      var previous = li.previousElementSibling;
++      var next = li.nextElementSibling;
++      var repeatBody = previous && previous.querySelector
++        ? previous.querySelector(":scope > .lb-repeat-body ul")
++        : null;
++      var ownerRepeat = list && list.closest ? list.closest(".lb-repeat-body") : null;
++      var buttons = li.querySelectorAll(":scope > .lb-instruction-row .lb-program-control");
++      forEachNode(buttons, function (button) {
++        var action = button.dataset.action;
++        if (action === "up") button.disabled = !previous;
++        if (action === "down") button.disabled = !next;
++        if (action === "indent") button.disabled = !repeatBody;
++        if (action === "outdent") button.disabled = !ownerRepeat;
++      });
++    });
+   }
+ 
+   function getProgramDataFromItems(sourceItems) {
+@@ -74,7 +200,7 @@ export function createEditor(params) {
+       var li = sourceItems[i];
+       if (!li || !li.querySelector) continue;
+ 
+-      var p = li.querySelector("p");
++      var p = li.querySelector(".lb-instruction-row");
+       if (!p || !p.classList) continue;
+ 
+       if (p.classList.contains("walk")) {
+@@ -173,6 +299,36 @@ export function createEditor(params) {
+     });
+   }
+ 
++  function moveProgramItem(li, action) {
++    if (!li || !li.parentElement) return false;
++    var list = li.parentElement;
++    if (action === "up" && li.previousElementSibling) {
++      list.insertBefore(li, li.previousElementSibling);
++      return true;
++    }
++    if (action === "down" && li.nextElementSibling) {
++      list.insertBefore(li.nextElementSibling, li);
++      return true;
++    }
++    if (action === "indent" && li.previousElementSibling) {
++      var body = li.previousElementSibling.querySelector(":scope > .lb-repeat-body ul");
++      if (body) {
++        body.appendChild(li);
++        return true;
++      }
++    }
++    if (action === "outdent") {
++      var repeatBody = list.closest(".lb-repeat-body");
++      var repeatItem = repeatBody ? repeatBody.closest("li.lb-instruction") : null;
++      var parentList = repeatItem ? repeatItem.parentElement : null;
++      if (parentList) {
++        parentList.insertBefore(li, repeatItem.nextElementSibling);
++        return true;
++      }
++    }
++    return false;
++  }
++
+   var editor = {
+     _instructionSortable: null,
+     _programSortables: [],
+@@ -180,7 +336,7 @@ export function createEditor(params) {
+     _normalizeRepeatRows: function (root) {
+       // ensure repeat label + count are grouped after drag/restore.
+       var scope = root || document;
+-      var rows = scope.querySelectorAll("p.repeat.lb-instruction-row");
++      var rows = scope.querySelectorAll(".repeat.lb-instruction-row");
+ 
+       forEachNode(rows, function (row) {
+         if (!row || !row.children) return;
+@@ -222,10 +378,32 @@ export function createEditor(params) {
+       return this.getInstructions(getListItems(list));
+     },
+ 
++    getProgramData: function () {
++      return getProgramDataFromList(getMainProgramList());
++    },
++
+     initEditor: function () {
+       var container = document.getElementById("programContainer");
+       if (!container) return;
+ 
++      var palette = document.getElementById("instructionsContainer");
++      if (palette) {
++        palette.addEventListener("click", function (e) {
++          var target = e.target;
++          if (!target || !target.closest) return;
++          var addButton = target.closest(".lb-instruction-add");
++          if (!addButton || !palette.contains(addButton)) return;
++          var type = addButton.dataset.instruction;
++          var mainList = getMainProgramList();
++          var li = cloneInstructionTemplate(type);
++          if (!mainList || !li) return;
++          mainList.appendChild(li);
++          editor.makeDroppable();
++          editor.saveProgram();
++          focusProgramItem(li);
++        });
++      }
++
+       // persist repeat count changes.
+       container.addEventListener("change", function (e) {
+         var t = e.target;
+@@ -239,15 +417,31 @@ export function createEditor(params) {
+       container.addEventListener("click", function (e) {
+         var target = e.target;
+         if (!target || !target.closest) return;
++        var control = target.closest(".lb-program-control");
++        if (control && container.contains(control)) {
++          var controlledItem = control.closest("li.lb-instruction");
++          if (moveProgramItem(controlledItem, control.dataset.action)) {
++            var action = control.dataset.action;
++            editor.makeDroppable();
++            editor.saveProgram();
++            focusProgramItem(controlledItem, action);
++          }
++          return;
++        }
+         var btn = target.closest(".lb-instruction-delete");
+         if (!btn || !container.contains(btn)) return;
+         var li = btn.closest("li");
++        var nextItem = li ? li.nextElementSibling : null;
++        var previousItem = li ? li.previousElementSibling : null;
++        var instructionType = getInstructionType(li);
+         if (li) li.remove();
+         editor._cleanupProgramSortables();
+         editor.saveProgram();
++        focusAfterDelete(nextItem, previousItem, instructionType);
+       });
+ 
+       editor.makeDroppable();
++      refreshProgramControls();
+     },
+ 
+     saveProgram: function () {
+@@ -260,6 +454,7 @@ export function createEditor(params) {
+       if (!program.length) {
+         // drop empty programs to keep storage tidy.
+         storage.removeItem(key);
++        refreshProgramControls();
+         return;
+       }
+ 
+@@ -270,6 +465,7 @@ export function createEditor(params) {
+           program: program,
+         })
+       );
++      refreshProgramControls();
+     },
+ 
+     loadProgram: function () {
+@@ -308,6 +504,7 @@ export function createEditor(params) {
+ 
+       this._normalizeRepeatRows(document.getElementById("programContainer"));
+       this.makeDroppable();
++      refreshProgramControls();
+     },
+ 
+     _cleanupProgramSortables: function () {
+@@ -340,8 +537,8 @@ export function createEditor(params) {
+         },
+         sort: false,
+         draggable: "li",
+-        handle: "p",
+-        filter: "input, .lb-instruction-delete",
++        handle: ".lb-instruction-row",
++        filter: "input, .lb-instruction-delete, .lb-program-control",
+         preventOnFilter: false,
+         emptyInsertThreshold: 5,
+         swapThreshold: 0.5,
+@@ -395,8 +592,8 @@ export function createEditor(params) {
+           },
+           sort: true,
+           draggable: "li",
+-          handle: "p",
+-          filter: "input, .lb-instruction-delete",
++          handle: ".lb-instruction-row",
++          filter: "input, .lb-instruction-delete, .lb-program-control",
+           preventOnFilter: false,
+           emptyInsertThreshold: 5,
+           swapThreshold: 0.5,
+@@ -421,6 +618,7 @@ export function createEditor(params) {
+             }
+           },
+           onAdd: function (evt) {
++            prepareProgramItem(evt.item);
+             // repeats can introduce nested program lists on drop.
+             if (evt.item && evt.item.querySelector && evt.item.querySelector("div.droppable ul")) {
+               self._ensureProgramSortables(evt.item);
+@@ -436,12 +634,15 @@ export function createEditor(params) {
+             }
+ 
+             self.saveProgram();
++            refreshProgramControls();
+           },
+           onUpdate: function () {
+             self.saveProgram();
++            refreshProgramControls();
+           },
+           onRemove: function () {
+             self.saveProgram();
++            refreshProgramControls();
+           },
+         });
+ 
+@@ -463,7 +664,7 @@ export function createEditor(params) {
+         var li = sourceItems[i];
+         if (!li || !li.querySelector) continue;
+ 
+-        var p = li.querySelector("p");
++        var p = li.querySelector(".lb-instruction-row");
+         if (!p || !p.classList) continue;
+ 
+         if (p.classList.contains("walk")) {
+diff --git a/src/lightbot/lightbot.view.canvas.ui.history.js b/src/lightbot/lightbot.view.canvas.ui.history.js
+index 4ac84a66a7023e39761388be4fc91ce05748f4f2..4e9a5cad7c4fdb97dc77bbfe77ba7ba3c6589435 100644
+--- a/src/lightbot/lightbot.view.canvas.ui.history.js
++++ b/src/lightbot/lightbot.view.canvas.ui.history.js
+@@ -7,26 +7,34 @@ export function initHistory(app) {
+   _historyInitialized = true;
+ 
+   function stateToHash(state) {
+-    if (!state || !state.page) return "#/welcome";
++    var hash = "#/welcome";
++    if (!state || !state.page) return hash + (window.__LIGHTBOT_FRAGMENT_SUFFIX || "");
+ 
+     switch (state.page) {
+       case "welcomeScreen":
+-        return "#/welcome";
++        hash = "#/welcome";
++        break;
+       case "helpScreen":
+-        return "#/help";
++        hash = "#/help";
++        break;
+       case "achievementsScreen":
+-        return "#/achievements";
++        hash = "#/achievements";
++        break;
+       case "levelSelectScreen":
+-        return "#/levels";
++        hash = "#/levels";
++        break;
+       case "gameScreen":
+-        return "#/level/" + encodeURIComponent(state.level);
++        hash = "#/level/" + encodeURIComponent(state.level);
++        break;
+       default:
+-        return "#/welcome";
++        hash = "#/welcome";
+     }
++    return hash + (window.__LIGHTBOT_FRAGMENT_SUFFIX || "");
+   }
+ 
+   function hashToState(hash) {
+     if (!hash) return null;
++    hash = hash.split("&")[0];
+     if (hash.indexOf("#") === 0) hash = hash.slice(1);
+     if (hash.indexOf("/") === 0) hash = hash.slice(1);
+ 
+diff --git a/src/lightbot/lightbot.view.canvas.ui.js b/src/lightbot/lightbot.view.canvas.ui.js
+index 48d1ef8c5614f446b4e4f8bb32bd46e42b20dbd9..a9f86e00072c2676d9d57374468d22d328844bc7 100644
+--- a/src/lightbot/lightbot.view.canvas.ui.js
++++ b/src/lightbot/lightbot.view.canvas.ui.js
+@@ -156,7 +156,8 @@ export function createUi(params) {
+         var medal = "";
+ 
+         if (!levelList) continue;
+-        var tile = document.createElement("div");
++        var tile = document.createElement("button");
++        tile.type = "button";
+         tile.className =
+           "lb-level-tile relative select-none w-34 h-30 rounded-box bg-base-200 hover:bg-base-300 shadow cursor-pointer flex items-center justify-center text-4xl font-black";
+         if (item) tile.classList.add("lb-level-tile--completed");
+@@ -212,9 +213,9 @@ export function createUi(params) {
+       if (programList) programList.textContent = "";
+ 
+       // Restore the player's saved program for this level (if present).
+-      if (storage.getItem("lightbot_program_level_" + level)) {
+-        editor.loadProgram();
+-      }
++      // loadProgram() resolves the storage key itself (which may be namespaced
++      // when embedded in Moodle) and is a no-op when no saved program exists.
++      editor.loadProgram();
+ 
+       ui._setRunButtonState(false);
+       showScreen("gameScreen");
+diff --git a/src/lightbot/lightbot.view.canvas.ui.translate.js b/src/lightbot/lightbot.view.canvas.ui.translate.js
+index d4f41e013c485693deb9dd596265bf9a3f9aa353..8a6a9ae866602449bf7e2dcd389ec38bfce6ebac 100644
+--- a/src/lightbot/lightbot.view.canvas.ui.translate.js
++++ b/src/lightbot/lightbot.view.canvas.ui.translate.js
+@@ -28,6 +28,11 @@ function applyTranslations() {
+     var key = element.getAttribute("data-i18n-title");
+     element.setAttribute("title", i18next.t(key));
+   });
++
++  document.querySelectorAll("[data-i18n-aria-label]").forEach(function (element) {
++    var key = element.getAttribute("data-i18n-aria-label");
++    element.setAttribute("aria-label", i18next.t(key));
++  });
+ }
+ 
+ function resolveLanguage(language) {
+diff --git a/src/locales/translations.de.js b/src/locales/translations.de.js
+index c077a0f11970465c867c831b76c91b2c55a00d5d..2bcb76f4341eca9759426e124ebf68c491409055 100644
+--- a/src/locales/translations.de.js
++++ b/src/locales/translations.de.js
+@@ -120,7 +120,16 @@ export const LIGHTBOT_TRANSLATIONS_DE = {
+     "placeholder": "Lege deine Anweisungen hier ab"
+   },
+   "program": {
+-    "title": "Programm"
++    "title": "Programm",
++    "addInstruction": "Anweisung zum Programm hinzufügen",
++    "moveUp": "Anweisung nach oben verschieben",
++    "moveDown": "Anweisung nach unten verschieben",
++    "moveIntoRepeat": "Anweisung in den vorherigen Wiederholungsblock verschieben",
++    "moveOutOfRepeat": "Anweisung aus diesem Wiederholungsblock verschieben",
++    "remove": "Anweisung entfernen",
++    "progressSaved": "Fortschritt in Moodle gespeichert.",
++    "progressPending": "Der Fortschritt wartet auf die Synchronisierung mit Moodle. Erneuter Versuch läuft automatisch.",
++    "progressFailed": "Moodle konnte diesen Fortschritt nicht annehmen. Behebe das Zugriffs- oder Validierungsproblem und schließe das Level erneut ab."
+   },
+   "dialogs": {
+     "levelComplete": {
+diff --git a/src/locales/translations.en.js b/src/locales/translations.en.js
+index ad6ded6f0acd10953603c0d3d737a1e93d978c4a..be0fb6b892032590b0d767789d881fcb84273aa3 100644
+--- a/src/locales/translations.en.js
++++ b/src/locales/translations.en.js
+@@ -120,7 +120,16 @@ export const LIGHTBOT_TRANSLATIONS_EN = {
+     "placeholder": "Drop your instructions here"
+   },
+   "program": {
+-    "title": "Program"
++    "title": "Program",
++    "addInstruction": "Add instruction to program",
++    "moveUp": "Move instruction up",
++    "moveDown": "Move instruction down",
++    "moveIntoRepeat": "Move instruction into the preceding repeat block",
++    "moveOutOfRepeat": "Move instruction out of this repeat block",
++    "remove": "Remove instruction",
++    "progressSaved": "Completion saved to Moodle.",
++    "progressPending": "Completion is waiting to sync with Moodle. Retrying automatically.",
++    "progressFailed": "Moodle could not accept this completion. Resolve the access or validation issue, then complete the level again."
+   },
+   "dialogs": {
+     "levelComplete": {
+diff --git a/src/locales/translations.fr.js b/src/locales/translations.fr.js
+index b4e9e5c377b61cd52dd63283748caa299aa24406..56d76976aa5e8ed0410619a147faa8120a28da35 100644
+--- a/src/locales/translations.fr.js
++++ b/src/locales/translations.fr.js
+@@ -120,7 +120,16 @@ export const LIGHTBOT_TRANSLATIONS_FR = {
+     "placeholder": "Déposez vos instructions ici"
+   },
+   "program": {
+-    "title": "Programme"
++    "title": "Programme",
++    "addInstruction": "Ajouter l’instruction au programme",
++    "moveUp": "Déplacer l’instruction vers le haut",
++    "moveDown": "Déplacer l’instruction vers le bas",
++    "moveIntoRepeat": "Déplacer l’instruction dans le bloc répéter précédent",
++    "moveOutOfRepeat": "Sortir l’instruction de ce bloc répéter",
++    "remove": "Supprimer l’instruction",
++    "progressSaved": "Progression enregistrée dans Moodle.",
++    "progressPending": "La progression attend la synchronisation avec Moodle. Une nouvelle tentative sera effectuée automatiquement.",
++    "progressFailed": "Moodle n’a pas pu accepter cette progression. Corrigez le problème d’accès ou de validation, puis terminez de nouveau le niveau."
+   },
+   "dialogs": {
+     "levelComplete": {
+diff --git a/src/main.js b/src/main.js
+index a324c02fe618654857a095bdd57cdeb191b08a18..33a8cc18fa4db35b5c8e91ff7f2f9f24d950c164 100644
+--- a/src/main.js
++++ b/src/main.js
+@@ -6,6 +6,7 @@ document.documentElement.style.setProperty("--lb-achievement-bg", 'url("' + asse
+ document.documentElement.style.setProperty("--lb-medals-bg", 'url("' + assetBaseUrl + 'img/medals.png")');
+ 
+ import { themeChange } from "theme-change";
++import i18next from "i18next";
+ 
+ import { createApp } from "./lightbot/app.js";
+ 
+@@ -14,6 +15,9 @@ import { initI18n } from "./lightbot/lightbot.view.canvas.ui.translate.js";
+ import { initDialogs } from "./lightbot/lightbot.view.canvas.ui.dialogs.js";
+ import { initHistory } from "./lightbot/lightbot.view.canvas.ui.history.js";
+ 
++var activeApp = null;
++var runtimeStorage = null;
++
+ function runWhenDomReady(fn) {
+   if (document.readyState === "loading") {
+     document.addEventListener("DOMContentLoaded", fn, { once: true });
+@@ -22,9 +26,239 @@ function runWhenDomReady(fn) {
+   }
+ }
+ 
++function createMemoryStorage() {
++  var values = {};
++  return {
++    get length() { return Object.keys(values).length; },
++    key: function (index) {
++      var keys = Object.keys(values);
++      return index >= 0 && index < keys.length ? keys[index] : null;
++    },
++    getItem: function (key) {
++      return Object.prototype.hasOwnProperty.call(values, key) ? values[key] : null;
++    },
++    setItem: function (key, value) { values[String(key)] = String(value); },
++    removeItem: function (key) { delete values[String(key)]; },
++    clear: function () { values = {}; },
++  };
++}
++
++function purgeLegacyGameplayLocalStorage() {
++  // Old builds placed student progress in origin-wide localStorage. Remove only
++  // Lightbot gameplay keys; theme and language preferences remain intact.
++  try {
++    var keys = [];
++    for (var i = 0; i < localStorage.length; i++) {
++      var key = localStorage.key(i);
++      if (key && (key.indexOf("lightbot_program_level_") === 0
++          || key.indexOf("lightbot_level_") === 0
++          || key.indexOf("lightbot_achievement_") === 0)) {
++        keys.push(key);
++      }
++    }
++    for (var j = 0; j < keys.length; j++) localStorage.removeItem(keys[j]);
++  } catch (e) { /* storage may be unavailable */ }
++}
++
++function createMoodleRuntimeStorage() {
++  var owner = window.__LIGHTBOT_OWNER || "";
++  var scope = window.__LIGHTBOT_SCOPE || "";
++  var fallback = createMemoryStorage();
++  purgeLegacyGameplayLocalStorage();
++
++  // Opaque 256-bit tokens are mandatory. A copied/standalone game therefore
++  // fails closed to memory instead of sharing student state at a predictable key.
++  if (!/^[a-f0-9]{64}$/.test(owner) || !/^[a-f0-9]{64}$/.test(scope)) return fallback;
++
++  var store = null;
++  try {
++    var probe = "mod_lightbot_probe";
++    sessionStorage.setItem(probe, "1");
++    sessionStorage.removeItem(probe);
++    store = sessionStorage;
++  } catch (e) {
++    return fallback;
++  }
++
++  var base = "mod_lightbot:v2:";
++  var ownerKey = base + "owner";
++  if (store.getItem(ownerKey) !== owner) {
++    var oldKeys = [];
++    for (var i = 0; i < store.length; i++) {
++      var oldKey = store.key(i);
++      if (oldKey && oldKey.indexOf(base) === 0) oldKeys.push(oldKey);
++    }
++    for (var j = 0; j < oldKeys.length; j++) store.removeItem(oldKeys[j]);
++    store.setItem(ownerKey, owner);
++  }
++
++  var prefix = base + scope + ":";
++  function scopedKeys() {
++    var keys = [];
++    for (var i = 0; i < store.length; i++) {
++      var key = store.key(i);
++      if (key && key.indexOf(prefix) === 0) keys.push(key);
++    }
++    return keys;
++  }
++
++  return {
++    get length() { return scopedKeys().length; },
++    key: function (index) {
++      var keys = scopedKeys();
++      return index >= 0 && index < keys.length ? keys[index].slice(prefix.length) : null;
++    },
++    getItem: function (key) { return store.getItem(prefix + String(key)); },
++    setItem: function (key, value) { store.setItem(prefix + String(key), String(value)); },
++    removeItem: function (key) { store.removeItem(prefix + String(key)); },
++    clear: function () {
++      var keys = scopedKeys();
++      for (var i = 0; i < keys.length; i++) store.removeItem(keys[i]);
++    },
++  };
++}
++
++function clearRuntimeProgressKeys() {
++  for (var i = 0; i < 64; i++) runtimeStorage.removeItem("lightbot_level_" + i);
++  var keys = [];
++  for (var j = 0; j < runtimeStorage.length; j++) {
++    var key = runtimeStorage.key(j);
++    if (key && key.indexOf("lightbot_achievement_") === 0) keys.push(key);
++  }
++  for (var k = 0; k < keys.length; k++) runtimeStorage.removeItem(keys[k]);
++}
++
++// Derive the 8 game achievements from the restored medal map and write them
++// back to the scoped runtime store. The full achievement list lives in
++// lightbot.model.achievements.js — this is a deliberate mirror so the
++// Achievements screen reflects the user's history immediately after restore,
++// without waiting for them to re-complete a level.
++function rebuildAchievementsFromMedals(medals) {
++  var values = [];
++  Object.keys(medals).forEach(function (k) {
++    var v = parseInt(medals[k], 10);
++    if (!isNaN(v) && v >= 1 && v <= 4) values.push(v);
++  });
++  if (!values.length) return;
++  var completed = values.length;
++  var goldCount = values.filter(function (v) { return v === 4; }).length;
++  var bronzeOrBetter = values.filter(function (v) { return v >= 2; }).length;
++  var silverOrBetter = values.filter(function (v) { return v >= 3; }).length;
++  var TOTAL = 16;
++  var awarded = {
++    "lightbot_achievement_complete_level": completed > 0,
++    "lightbot_achievement_earn_gold_medal": goldCount > 0,
++    "lightbot_achievement_complete_levels_5": completed >= 5,
++    "lightbot_achievement_complete_levels_10": completed >= 10,
++    "lightbot_achievement_complete_levels_15": completed >= 15,
++    "lightbot_achievement_complete_levels_bronze": bronzeOrBetter === TOTAL,
++    "lightbot_achievement_complete_levels_silver": silverOrBetter === TOTAL,
++    "lightbot_achievement_complete_levels_gold": goldCount === TOTAL,
++  };
++  Object.keys(awarded).forEach(function (key) {
++    if (awarded[key]) runtimeStorage.setItem(key, "true");
++  });
++}
++
++function applyHostRestore(payload) {
++  if (!payload || typeof payload !== "object") return;
++  clearRuntimeProgressKeys();
++  if (payload.medals && typeof payload.medals === "object") {
++    Object.keys(payload.medals).forEach(function (level) {
++      var v = parseInt(payload.medals[level], 10);
++      if (!isNaN(v) && v >= 1 && v <= 4) {
++        runtimeStorage.setItem("lightbot_level_" + level, String(v));
++      }
++    });
++    rebuildAchievementsFromMedals(payload.medals);
++  }
++  if (payload.reviewSolution && typeof payload.reviewSolution === "object") {
++    var level = parseInt(payload.reviewSolution.level, 10);
++    var program = Array.isArray(payload.reviewSolution.program) ? payload.reviewSolution.program : [];
++    if (!isNaN(level)) {
++      var key = "lightbot_program_level_" + level;
++      try {
++        if (program.length) {
++          runtimeStorage.setItem(key, JSON.stringify({ version: 1, program: program }));
++        } else {
++          runtimeStorage.removeItem(key);
++        }
++      } catch (e) { /* ignore storage failures */ }
++
++      if (activeApp && activeApp.ui && typeof activeApp.ui.showGameScreen === "function") {
++        activeApp.ui.showGameScreen(level, true);
++      }
++    }
++  }
++}
++
++function showSaveState(eventName) {
++  var status = document.getElementById("saveStatus");
++  if (!status) return;
++  if (eventName === "progressSaved") {
++    status.textContent = i18next.t("program.progressSaved");
++  } else if (eventName === "progressPending") {
++    status.textContent = i18next.t("program.progressPending");
++  } else if (eventName === "progressFailed") {
++    status.textContent = i18next.t("program.progressFailed");
++  }
++}
++
++function readStorageTokensFromHash() {
++  try {
++    var hash = window.location.hash || "";
++    var owner = hash.match(/(?:^#|&)owner=([a-f0-9]{64})/);
++    var scope = hash.match(/(?:^#|&)scope=([a-f0-9]{64})/);
++    if (owner && scope) {
++      window.__LIGHTBOT_OWNER = owner[1];
++      window.__LIGHTBOT_SCOPE = scope[1];
++      window.__LIGHTBOT_FRAGMENT_SUFFIX = "&owner=" + owner[1] + "&scope=" + scope[1];
++    }
++  } catch (e) { /* ignore */ }
++}
++
++function fitGameCanvas() {
++  var canvas = document.getElementById("lightbot");
++  if (!canvas) return;
++  var scale = Math.min(1, window.innerWidth / 980, window.innerHeight / 740);
++  canvas.style.transformOrigin = "center center";
++  canvas.style.transform = "scale(" + scale + ")";
++}
++
++function initHostBridge() {
++  if (window.parent === window) return;
++  // Listen for inbound restore messages from the Moodle host.
++  window.addEventListener("message", function (e) {
++    if (e.source !== window.parent || e.origin !== window.location.origin) return;
++    var d = e.data;
++    if (!d || d.source !== "lightbot-host") return;
++    if (d.event === "restore") {
++      applyHostRestore(d);
++    } else if (d.event === "progressSaved" || d.event === "progressPending" || d.event === "progressFailed") {
++      showSaveState(d.event);
++    }
++  });
++  // Read pre-seeded payload (host can stamp window.__LIGHTBOT_RESTORE before our script runs).
++  if (window.__LIGHTBOT_RESTORE) applyHostRestore(window.__LIGHTBOT_RESTORE);
++  // Announce ready so the host can post initial state.
++  try {
++    window.parent.postMessage(
++      { source: "lightbot", event: "gameReady", timestamp: Date.now() },
++      window.location.origin
++    );
++  } catch (e) { /* ignore */ }
++}
++
+ async function boot() {
++  readStorageTokensFromHash();
++  fitGameCanvas();
++  window.addEventListener("resize", fitGameCanvas);
++  runtimeStorage = createMoodleRuntimeStorage();
++  initHostBridge();
++
+   // `createApp()` is the composition root: it wires together all models + UI + rendering extensions.
+-  var app = createApp();
++  var app = createApp(runtimeStorage);
++  activeApp = app;
+   themeChange(false);
+ 
+   // Hook up DOM elements and event handlers once the document is ready.
+diff --git a/src/styles/main.css b/src/styles/main.css
+index 180b59b7aa8a263a2c966817c2095617e8709ab7..c8c291f647f9e8ca29fbd28970df1dc9882e96df 100644
+--- a/src/styles/main.css
++++ b/src/styles/main.css
+@@ -141,6 +141,27 @@
+     @apply text-xs py-1;
+   }
+ 
++  .lb-instruction-add {
++    @apply rounded-sm cursor-pointer;
++  }
++
++  .lb-instruction-add:focus-visible,
++  .lb-program-control:focus-visible,
++  .lb-instruction-delete:focus-visible {
++    outline: 2px solid var(--color-primary);
++    outline-offset: 2px;
++  }
++
++  .lb-program-controls {
++    flex: 0 0 auto;
++  }
++
++  #programContainer .lb-instruction-row > .lb-instruction-label,
++  #programContainer .lb-repeat-left {
++    flex: 1 1 auto;
++    min-width: 0;
++  }
++
+   .lb-instruction-row {
+     @apply flex content-center items-center justify-between gap-2 border border-base-300 bg-base-100 px-2 py-1 text-sm font-semibold rounded-[var(--rounded-btn)];
+   }
