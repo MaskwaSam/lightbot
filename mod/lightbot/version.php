@@ -2,7 +2,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'mod_lightbot';
-$plugin->version   = 2026071700;
+$plugin->version   = 2026071701;
 $plugin->requires  = 2022112800; // Moodle 4.1+
 $plugin->maturity  = MATURITY_ALPHA;
-$plugin->release   = '0.2.2';
+$plugin->release   = '0.2.3';

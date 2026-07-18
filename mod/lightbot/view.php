@@ -218,6 +218,7 @@ $initdata = [
         'showMastery' => get_string('progress_show_mastery', 'mod_lightbot'),
         'progressCompletion' => get_string('progress_completion', 'mod_lightbot'),
         'progressMastery' => get_string('progress_mastery', 'mod_lightbot'),
+        'preferenceSaveFailed' => get_string('preference_save_failed', 'mod_lightbot'),
         'levelsCompleted' => get_string('levels_completed', 'mod_lightbot',
             (object)['done' => '__DONE__', 'total' => '__TOTAL__']),
     ],

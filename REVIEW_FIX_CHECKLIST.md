@@ -1,11 +1,11 @@
 # Lightbot Release Fix Checklist
 
 Review date: 2026-07-15  
-Reviewed baseline: `3d20ff3` plus the current uncommitted release delta  
-Target: `mod_lightbot` 0.2.1 / Moodle 5.2.1
+Reviewed baseline: `ffa7651` plus the current uncommitted follow-up fixes
+Target: `mod_lightbot` 0.2.3 / Moodle 5.2.1
 Completed: 2026-07-15
-Re-audited: 2026-07-16 against the current source, upload ZIP, and live MoodleForFedora deployment
-Status: all 11 findings closed; no deferrals
+Re-audited: 2026-07-17 against the current source, upload ZIP, and live MoodleForFedora deployment
+Status: all 13 findings closed; no deferrals
 
 This checklist converts the current code-review findings into implementation and verification work. No item is complete until its regression test and acceptance checks pass.
 
@@ -31,6 +31,8 @@ This checklist converts the current code-review findings into implementation and
 | LB-009 | P2 | Game build / UI | Rebuild reintroduced the removed credit and inset strips |
 | LB-010 | P2 | Teacher report | Suspended users appear in reports but cannot be reviewed |
 | LB-011 | P2 | Reproducibility | Artifact tests can pass while shipped files are stale |
+| LB-012 | P2 | Sidebar preference | Fire-and-forget saves can silently fail or race |
+| LB-013 | P3 | Preference validation | Unsupported sidebar values are accepted |
 
 ## P1 — Must fix before release
 
@@ -309,6 +311,42 @@ Acceptance:
 
 - [x] A clean checkout can reproduce every shipped generated artifact without relying on ignored pre-existing files.
 
+### LB-012 — Sidebar preference saves can silently fail or race
+
+Evidence: `mod/lightbot/amd/src/view_toggle.js` previously discarded the AJAX
+promise and allowed another toggle while the first preference update was still
+pending.
+
+Implementation and regression coverage:
+
+- [x] Return and await the Moodle AJAX promise.
+- [x] Disable the toggle and expose `aria-busy="true"` while a save is pending.
+- [x] Ignore duplicate clicks until the request settles.
+- [x] Roll the UI back to the last persisted view when the request fails.
+- [x] Show a localized, readable Moodle error instead of leaving an optimistic mismatch.
+- [x] Add AMD-build behavioral tests for serialization, success, rollback, and missing error details.
+- [x] Verify in authenticated Playwright with a delayed request, a forced network failure, and a real reload.
+
+Acceptance:
+
+- [x] A successful Completion/Mastery choice survives reload.
+- [x] A failed save cannot leave the page showing a choice that Moodle did not store.
+
+### LB-013 — Unsupported sidebar preference values are accepted
+
+Evidence: `mod_lightbot_user_preferences()` constrained the value to letters,
+but did not restrict it to the two supported modes.
+
+Implementation and regression coverage:
+
+- [x] Register `completion` and `mastery` as the only allowed choices.
+- [x] Add a Moodle external-API regression test for an unsupported value.
+- [x] Submit `unsupported` through the live core AJAX service and verify reload normalizes to Completion.
+
+Acceptance:
+
+- [x] Moodle cannot persist an unsupported Lightbot sidebar mode.
+
 ## Final release gate
 
 ### Source and package
@@ -318,7 +356,7 @@ Acceptance:
 - [x] `node scripts/rebuild-lightbot-game.mjs --verify-only`
 - [x] Run the new clean, full rebuild-and-compare gate from LB-011.
 - [x] `npm run lint` from `Lightbot/`
-- [x] `node --test mod/lightbot/tests/level_catalog_bundle_test.mjs mod/lightbot/tests/storage_bundle_test.mjs tests/reproducibility.test.mjs`
+- [x] `node --test mod/lightbot/tests/*_test.mjs tests/reproducibility.test.mjs`
 - [x] PHP-lint every `mod/lightbot/**/*.php` file.
 - [x] Validate `db/install.xml` and `thirdpartylibs.xml` with `xmllint --noout`.
 - [x] Run `inspect_moodle_plugin.py` against the source directory.
@@ -358,7 +396,27 @@ Acceptance:
 
 ## Completion evidence
 
-### Automated and static gates
+### 2026-07-17 follow-up review
+
+- The complete current JavaScript behavior suite passed: **14 tests**. Three
+  tests exercise sidebar save serialization, rollback, and readable fallback
+  error handling against the shipped AMD build.
+- The complete current Moodle 5.2.1 PHPUnit suite passed: **53 tests, 667
+  assertions**, including the external-API unsupported-preference regression.
+- Authenticated Playwright delayed the preference request and dispatched a
+  duplicate click; exactly one request was sent, the control was disabled with
+  `aria-busy="true"`, and Mastery survived reload.
+- A forced network failure restored Mastery, re-enabled the control, and showed
+  `Your sidebar view could not be saved. Please try again.` An unsupported
+  preference submitted through Moodle's real core AJAX service reloaded as
+  Completion.
+- Moodle installed version `2026071701` (release `0.2.3`). The deployed source
+  tree matched the repository exactly, and the persistent deploy ZIP matched
+  the verified temporary package byte-for-byte.
+- Both temporary verification courses were deleted. Final counts were zero
+  fixture courses, zero Lightbot instances, and zero Lightbot progress rows.
+
+### 2026-07-15 automated and static gates
 
 - Node behavioral and artifact suite: **19/19 passed**. This includes isolated
   negative fixtures proving the gate rejects stale readable source, media, AMD,
@@ -376,7 +434,7 @@ Acceptance:
   its valid grade rebuilt to 6.25, and archived item/row locks, future lock
   times, overrides, and invalid standalone grades did not survive.
 
-### Live MoodleForFedora gates
+### 2026-07-15 live MoodleForFedora gates
 
 - The live target came from container `$CFG->wwwroot`:
   `http://192.168.1.94:8080`.
@@ -406,8 +464,8 @@ Acceptance:
 ### Release artifact
 
 - Upload ZIP: `/Users/sam/Desktop/MoodleForFedora/plugins/mod_lightbot.zip`
-- SHA-256: `208885daec149888af22dc2bcd27d8cf67e9bcb14dc05135ae6a4de79a54ceeb`
-- Archive inspection: **PASS, 94 files**; `unzip -t` passed with no `.DS_Store`,
+- SHA-256: `9c8df270ff3a4823e291d6d77ad15ad3a28a9eef632c4b37530b5a4dae62d470`
+- Archive inspection: **PASS, 95 files**; `unzip -t` passed with no `.DS_Store`,
   `__MACOSX`, Git metadata, nested source checkout, `node_modules`, or unrelated
   root tooling.
 - Legacy policy: backups without proof-bearing `programjson` rows skip those

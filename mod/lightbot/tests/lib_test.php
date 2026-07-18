@@ -53,6 +53,25 @@ final class lib_test extends \advanced_testcase {
         );
     }
 
+    public function test_sidebar_view_preference_normalizes_unsupported_value(): void {
+        global $CFG;
+
+        $this->resetAfterTest();
+        $user = $this->getDataGenerator()->create_user();
+        $this->setUser($user);
+        require_once($CFG->dirroot . '/user/externallib.php');
+
+        \core_user_external::update_user_preferences(0, null, [[
+            'type' => 'mod_lightbot_view',
+            'value' => 'unsupported',
+        ]]);
+
+        $this->assertSame(
+            'completion',
+            get_user_preferences('mod_lightbot_view', null, $user->id)
+        );
+    }
+
     public function test_score_ignores_progress_from_an_older_reset_generation(): void {
         global $DB;
 

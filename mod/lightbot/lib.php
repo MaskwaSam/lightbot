@@ -181,6 +181,7 @@ function mod_lightbot_user_preferences(): array {
             'type' => PARAM_ALPHA,
             'null' => NULL_NOT_ALLOWED,
             'default' => 'completion',
+            'choices' => ['completion', 'mastery'],
             'permissioncallback' => [core_user::class, 'is_current_user'],
         ],
     ];

@@ -38,6 +38,7 @@ $string['progress_completion'] = 'Levels completed';
 $string['progress_mastery'] = 'Levels mastered (gold)';
 $string['progress_show_completion'] = 'Show completion';
 $string['progress_show_mastery'] = 'Show mastery';
+$string['preference_save_failed'] = 'Your sidebar view could not be saved. Please try again.';
 $string['fullscreen'] = 'Fullscreen';
 $string['exitfullscreen'] = 'Exit fullscreen';
 $string['levels_completed'] = '{$a->done} of {$a->total} levels';
