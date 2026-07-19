@@ -463,7 +463,7 @@ Acceptance:
 
 ### Release artifact
 
-- Upload ZIP: `/Users/sam/Desktop/MoodleForFedora/plugins/mod_lightbot.zip`
+- Upload ZIP: `$MOODLE_STACK/plugins/mod_lightbot.zip`
 - SHA-256: `9c8df270ff3a4823e291d6d77ad15ad3a28a9eef632c4b37530b5a4dae62d470`
 - Archive inspection: **PASS, 95 files**; `unzip -t` passed with no `.DS_Store`,
   `__MACOSX`, Git metadata, nested source checkout, `node_modules`, or unrelated

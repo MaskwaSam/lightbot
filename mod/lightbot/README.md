@@ -37,14 +37,15 @@ Build the Moodle upload ZIP from this repo's `mod/` directory so the archive has
 `lightbot/` at its root:
 
 ```bash
-python3 /Users/sam/.codex/skills/moodle-plugin-521/scripts/package_moodle_plugin.py \
-  /Users/sam/Desktop/lightbot/mod/lightbot \
-  --out /Users/sam/Desktop/MoodleForFedora/plugins/mod_lightbot.zip
-unzip -t /Users/sam/Desktop/MoodleForFedora/plugins/mod_lightbot.zip
+PLUGIN_ZIP=/absolute/path/to/MoodleForFedora/plugins/mod_lightbot.zip
+python3 "$HOME/.codex/skills/moodle-plugin-521/scripts/package_moodle_plugin.py" \
+  "$PWD/mod/lightbot" \
+  --out "$PLUGIN_ZIP"
+unzip -t "$PLUGIN_ZIP"
 ```
 
-Upload `/Users/sam/Desktop/MoodleForFedora/plugins/mod_lightbot.zip` through
-Moodle's plugin installer. Do not upload `/Users/sam/Desktop/lightbot/lightbot.zip`;
+Upload the resulting `mod_lightbot.zip` through Moodle's plugin installer. Do
+not upload a `lightbot.zip` file from the repository root;
 that file is only the standalone game build when present, not the Moodle plugin.
 
 After packaging or live-copying changes into Moodle, purge Moodle caches so AMD
@@ -73,9 +74,9 @@ use the full canvas (`top-0` and `bottom-0`). This prevents the black bottom bar
 that appeared when the old credits area was left empty in fullscreen.
 
 The Moodle 5.2.1 API, grading, reset, concurrency, upgrade-migration, and
-backup/restore paths were last verified in the local MoodleForFedora Docker
-stack on July 15, 2026. Its LAN address can change; run `./start-lan.sh` from
-`/Users/sam/Desktop/MoodleForFedora` when a network URL needs refreshing.
+backup/restore paths were last verified in a MoodleForFedora Docker stack on
+July 15, 2026. Its LAN address can change; run `./start-lan.sh` from the stack
+root when a network URL needs refreshing.
 
 ## Bundled game build
 
@@ -84,7 +85,6 @@ customization is the pinned upstream commit and tracked patch in
 `lightbot-source.json`; do not rebuild from an arbitrary sibling checkout.
 
 ```bash
-cd /Users/sam/Desktop/lightbot
 node scripts/rebuild-lightbot-game.mjs
 ```
 

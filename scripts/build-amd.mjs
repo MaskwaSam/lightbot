@@ -24,13 +24,14 @@ const modules = [
     name: "mod_lightbot/view_toggle",
     source: "mod/lightbot/amd/src/view_toggle.js",
     output: "mod/lightbot/amd/build/view_toggle.min.js",
-    dependencies: ["core/ajax", "mod_lightbot/bridge"],
-    parameters: ["Ajax", "Bridge"],
+    dependencies: ["core/ajax", "core/notification", "mod_lightbot/bridge"],
+    parameters: ["Ajax", "Notification", "Bridge"],
     imports: [
       /^import Ajax from 'core\/ajax';\s*$/m,
-      /^import \{init as bridgeInit, onProgressUpdate\} from 'mod_lightbot\/bridge';\s*$/m,
+      /^import Notification from 'core\/notification';\s*$/m,
+      /^import \{onProgressUpdate\} from 'mod_lightbot\/bridge';\s*$/m,
     ],
-    prelude: "const bridgeInit = Bridge.init; const onProgressUpdate = Bridge.onProgressUpdate;",
+    prelude: "const onProgressUpdate = Bridge.onProgressUpdate;",
     exports: ["init"],
   },
   {

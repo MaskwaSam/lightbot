@@ -5,6 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { execFileSync, spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 
 const root = new URL("../", import.meta.url);
 const config = JSON.parse(fs.readFileSync(new URL("../lightbot-source.json", import.meta.url), "utf8"));
@@ -69,7 +70,7 @@ test("gate rejects readable source changes when shipped artifacts remain old", (
       stdio: "pipe",
     });
     execFileSync("git", ["checkout", "--detach", config.baseCommit], {cwd: source, stdio: "pipe"});
-    execFileSync("git", ["apply", path.resolve(new URL(`../${config.patch}`, import.meta.url).pathname)], {
+    execFileSync("git", ["apply", fileURLToPath(new URL(`../${config.patch}`, import.meta.url))], {
       cwd: source,
       stdio: "pipe",
     });
