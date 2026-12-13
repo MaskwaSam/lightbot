@@ -10,6 +10,10 @@ The audited package is `mod_lightbot 2026090703`. The repository's `master` bran
 - A separate learner call to `record_progress::execute` with a valid first-level program reproduced the rollback outside PHPUnit. The saved progress count was zero.
 - The queue initially contained no matching task. After enqueue, a row existed with 12 attempts remaining. Both forms of the follow-up lookup missed that row.
 
+## JavaScript test fixtures
+
+Six of 14 bundled JavaScript cases passed unchanged. Five failures came from an iframe mock missing `getAttribute`. The other three expected the compiled view-toggle module to omit the AMD `exports` dependency. In separate test fixtures with those two contracts corrected, all eight cases passed against the original plugin. This explains the JavaScript test failures independently of the progress rollback.
+
 ## Reproduce and isolate
 
 1. In a disposable course, enrol a learner, add Lightbot and submit a valid level-zero program consisting of two walks and a light command.
@@ -22,6 +26,7 @@ In Moodle 5.3.2, `core\task\manager::record_from_adhoc_task` copies the JSON int
 
 - [ ] Reconcile the package and repository versions before changing the maintained source.
 - [ ] Make enqueue, lookup and retirement agree on task identity. Preserve retry timing, duplicate suppression and handling of existing queue rows.
+- [ ] Bring the iframe and AMD test doubles up to date. Run all 14 JavaScript cases against the source and built files.
 - [ ] Run all 53 bundled cases without errors. Add the two key-order variants and check transaction rollback on a genuine queue failure.
 - [ ] Use the learner interface to solve, reload and improve a level. Check the gradebook, then repeat after a course reset and a grading change.
 - [ ] Confirm the result against the exact rebuilt ZIP and record its version here.
